@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight-black: #0B0D0B;
+  --color-pure-white: #FFFFFF;
+  --color-lime-green: #B7F34A;
+  --color-charcoal: #191D19;
+  --color-soft-white: #F4F6F0;
+}
+
+:root {
+  color-scheme: light;
+  --app-background: #F4F6F0;
+  --app-surface: #FFFFFF;
+  --app-text: #0B0D0B;
+  --app-muted: #191D19;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-background: #0B0D0B;
+  --app-surface: #191D19;
+  --app-text: #FFFFFF;
+  --app-muted: #F4F6F0;
+}
+
+@theme inline {
+  --color-app-background: var(--app-background);
+  --color-app-surface: var(--app-surface);
+  --color-app-text: var(--app-text);
+  --color-app-muted: var(--app-muted);
+}
+
+.calendar-day-grid > * {
+  aspect-ratio: 1;
+}
+
+@media (max-width: 480px) {
+  .calendar-day-grid {
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .calendar-day-cell,
+  .calendar-day-button {
+    padding: 0;
+  }
+
+  .calendar-day-number {
+    height: 1.125rem;
+    width: 1.125rem;
+  }
+}

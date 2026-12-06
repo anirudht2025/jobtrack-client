@@ -296,7 +296,7 @@ function AppLayout() {
               aria-label="Dark mode"
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               onClick={handleThemeToggle}
-              className="relative inline-flex h-9 w-16 shrink-0 items-center justify-between rounded-full bg-charcoal p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green sm:h-10 sm:w-18"
+              className="relative inline-flex h-9 w-16 shrink-0 items-center rounded-full bg-charcoal p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green sm:h-10 sm:w-18"
             >
               <span
                 className={`absolute left-1 top-1 size-7 rounded-full bg-lime-green shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none sm:size-8 ${
@@ -306,14 +306,14 @@ function AppLayout() {
               />
 
               <Sun
-                className={`relative z-10 ml-2 size-4 ${
+                className={`absolute left-2.5 top-1/2 z-10 size-4 -translate-y-1/2 sm:left-3 ${
                   theme === "dark" ? "text-midnight-black" : "text-pure-white"
                 }`}
                 aria-hidden="true"
               />
 
               <Moon
-                className={`relative z-10 mr-2 size-4 ${
+                className={`absolute right-2.5 top-1/2 z-10 size-4 -translate-y-1/2 sm:right-3 ${
                   theme === "light" ? "text-midnight-black" : "text-pure-white"
                 }`}
                 aria-hidden="true"

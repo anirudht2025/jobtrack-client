@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { ExternalLink, FileText, Search, Trash2 } from "lucide-react";
+import { ChevronDown, ExternalLink, FileText, Search, Trash2 } from "lucide-react";
 import api from "../api/axiosInstance";
 import { formatInTimeZone } from "date-fns-tz";
 
@@ -52,6 +52,7 @@ const STATUS_STYLES = {
 
 const controlClass =
   "w-full rounded-xl border border-app-muted/30 bg-app-surface px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green";
+const selectClass = `${controlClass} appearance-none pr-10`;
 
 function formatInterviewDate(application) {
   if (!application.interviewAt || !application.interviewTimeZone) return "";
@@ -288,20 +289,23 @@ function ApplicationsPage() {
               >
                 Status
               </label>
-              <select
-                className={controlClass}
-                id="status"
-                name="status"
-                value={formFilters.status}
-                onChange={handleFilterChange}
-              >
-                <option value="">All statuses</option>
-                {APPLICATION_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  className={selectClass}
+                  id="status"
+                  name="status"
+                  value={formFilters.status}
+                  onChange={handleFilterChange}
+                >
+                  <option value="">All statuses</option>
+                  {APPLICATION_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+              </div>
             </div>
 
             <div>
@@ -311,20 +315,23 @@ function ApplicationsPage() {
               >
                 Platform
               </label>
-              <select
-                className={controlClass}
-                id="platform"
-                name="platform"
-                value={formFilters.platform}
-                onChange={handleFilterChange}
-              >
-                <option value="">All platforms</option>
-                {JOB_PLATFORMS.map((platform) => (
-                  <option key={platform} value={platform}>
-                    {platform}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  className={selectClass}
+                  id="platform"
+                  name="platform"
+                  value={formFilters.platform}
+                  onChange={handleFilterChange}
+                >
+                  <option value="">All platforms</option>
+                  {JOB_PLATFORMS.map((platform) => (
+                    <option key={platform} value={platform}>
+                      {platform}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+              </div>
             </div>
 
             <div>
@@ -334,21 +341,24 @@ function ApplicationsPage() {
               >
                 Sort by
               </label>
-              <select
-                className={controlClass}
-                id="sortBy"
-                name="sortBy"
-                value={formFilters.sortBy}
-                onChange={handleFilterChange}
-              >
-                <option value="createdAt">Date added</option>
-                <option value="updatedAt">Recently updated</option>
-                <option value="company">Company</option>
-                <option value="title">Job title</option>
-                <option value="status">Status</option>
-                <option value="savedDate">Date saved</option>
-                <option value="appliedDate">Date applied</option>
-              </select>
+              <div className="relative">
+                <select
+                  className={selectClass}
+                  id="sortBy"
+                  name="sortBy"
+                  value={formFilters.sortBy}
+                  onChange={handleFilterChange}
+                >
+                  <option value="createdAt">Date added</option>
+                  <option value="updatedAt">Recently updated</option>
+                  <option value="company">Company</option>
+                  <option value="title">Job title</option>
+                  <option value="status">Status</option>
+                  <option value="savedDate">Date saved</option>
+                  <option value="appliedDate">Date applied</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+              </div>
             </div>
 
             <div>
@@ -358,16 +368,19 @@ function ApplicationsPage() {
               >
                 Order
               </label>
-              <select
-                className={controlClass}
-                id="sortOrder"
-                name="sortOrder"
-                value={formFilters.sortOrder}
-                onChange={handleFilterChange}
-              >
-                <option value="desc">Newest first</option>
-                <option value="asc">Oldest first</option>
-              </select>
+              <div className="relative">
+                <select
+                  className={selectClass}
+                  id="sortOrder"
+                  name="sortOrder"
+                  value={formFilters.sortOrder}
+                  onChange={handleFilterChange}
+                >
+                  <option value="desc">Newest first</option>
+                  <option value="asc">Oldest first</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+              </div>
             </div>
           </div>
 

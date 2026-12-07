@@ -300,21 +300,21 @@ function AppLayout() {
             >
               <span
                 className={`absolute left-1 top-1 size-7 rounded-full bg-lime-green shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none sm:size-8 ${
-                  theme === "dark" ? "translate-x-0" : "translate-x-7 sm:translate-x-8"
+                  theme === "light" ? "translate-x-0" : "translate-x-7 sm:translate-x-8"
                 }`}
                 aria-hidden="true"
               />
 
               <Sun
                 className={`absolute left-2.5 top-1/2 z-10 size-4 -translate-y-1/2 sm:left-3 ${
-                  theme === "dark" ? "text-midnight-black" : "text-pure-white"
+                  theme === "light" ? "text-midnight-black" : "text-pure-white"
                 }`}
                 aria-hidden="true"
               />
 
               <Moon
                 className={`absolute right-2.5 top-1/2 z-10 size-4 -translate-y-1/2 sm:right-3 ${
-                  theme === "light" ? "text-midnight-black" : "text-pure-white"
+                  theme === "dark" ? "text-midnight-black" : "text-pure-white"
                 }`}
                 aria-hidden="true"
               />

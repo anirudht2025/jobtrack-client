@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Activity,
@@ -81,6 +81,7 @@ function getDueReminderNotification(reminder, now) {
 function AppLayout() {
   const theme = useSelector((state) => state.theme.mode);
   const authStatus = useSelector((state) => state.auth.status);
+  const authError = useSelector((state) => state.auth.error);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -93,34 +94,45 @@ function AppLayout() {
     getInitialNotificationPermission,
   );
   const sentReminderKeys = useRef(loadSentReminderKeys());
+  const sessionCheckController = useRef(null);
 
-  useEffect(() => {
+  const checkSession = useCallback(async () => {
+    sessionCheckController.current?.abort();
     const controller = new AbortController();
+    sessionCheckController.current = controller;
 
     dispatch(sessionCheckStarted());
 
-    api
-      .get("/api/auth/me", { signal: controller.signal })
-      .then((response) => {
-        dispatch(sessionRestored(response.data.user));
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        if (error.response?.status === 401) {
-          dispatch(sessionMissing());
-          return;
-        }
-
-        dispatch(sessionCheckFailed("Could not check your sign-in status."));
+    try {
+      const response = await api.get("/api/auth/me", {
+        signal: controller.signal,
+        timeout: 10000,
       });
+      dispatch(sessionRestored(response.data.user));
+    } catch (error) {
+      if (controller.signal.aborted) return;
 
-    return () => {
-      controller.abort();
-    };
+      if (error.response?.status === 401) {
+        dispatch(sessionMissing());
+        return;
+      }
+
+      dispatch(
+        sessionCheckFailed(
+          error.code === "ECONNABORTED"
+            ? "The sign-in check took too long. Please try again."
+            : "Could not check your sign-in status. Check your connection and try again.",
+        ),
+      );
+    }
   }, [dispatch]);
+
+  useEffect(() => {
+    checkSession();
+    return () => {
+      sessionCheckController.current?.abort();
+    };
+  }, [checkSession]);
 
   useEffect(() => {
     if (authStatus !== "authenticated") return undefined;
@@ -486,7 +498,23 @@ function AppLayout() {
           )}
 
           <main className="flex min-w-0 flex-1 flex-col">
-            <Outlet />
+            {authStatus === "error" ? (
+              <section className="my-auto w-full max-w-xl py-16" aria-labelledby="session-error-title">
+                <h1 id="session-error-title" className="text-2xl font-semibold">We couldn’t check your sign-in</h1>
+                <p role="alert" className="mt-3 text-app-muted">
+                  {authError}
+                </p>
+                <button
+                  type="button"
+                  onClick={checkSession}
+                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-lime-green px-5 py-2 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                >
+                  Try again
+                </button>
+              </section>
+            ) : (
+              <Outlet />
+            )}
           </main>
         </div>
       </div>

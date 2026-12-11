@@ -19,9 +19,12 @@ function HomeRoute() {
 
   if (authStatus === "checking") {
     return (
-      <p className="my-auto py-16 text-app-muted" role="status" aria-live="polite">
-        Checking your sign-in status…
-      </p>
+      <>
+        <p className="mt-6 text-sm text-app-muted" role="status" aria-live="polite">
+          Restoring your session. The server may take up to a minute to wake after inactivity.
+        </p>
+        <HomePage />
+      </>
     );
   }
 

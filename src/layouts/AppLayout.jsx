@@ -106,7 +106,8 @@ function AppLayout() {
     try {
       const response = await api.get("/api/auth/me", {
         signal: controller.signal,
-        timeout: 10000,
+        // Render's free service can take about a minute to wake after inactivity.
+        timeout: 90000,
       });
       dispatch(sessionRestored(response.data.user));
     } catch (error) {
@@ -120,7 +121,7 @@ function AppLayout() {
       dispatch(
         sessionCheckFailed(
           error.code === "ECONNABORTED"
-            ? "The sign-in check took too long. Please try again."
+            ? "The server is taking longer than expected to wake. Please try again."
             : "Could not check your sign-in status. Check your connection and try again.",
         ),
       );

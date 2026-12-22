@@ -19,18 +19,18 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-background: #07090E;
-  --app-surface: rgba(24, 26, 32, 0.54);
-  --app-surface-solid: #14161C;
-  --app-surface-subtle: rgba(255, 255, 255, 0.08);
-  --app-border: rgba(255, 255, 255, 0.14);
-  --app-glass-edge: rgba(255, 255, 255, 0.12);
-  --app-glass-highlight: rgba(255, 255, 255, 0.16);
-  --app-glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-  --app-text: #F8FAFC;
-  --app-muted: #A1A1AA;
-  --app-accent: #F8FAFC;
-  --app-accent-fg: #09090B;
+  --app-background: #000000;
+  --app-surface: rgba(18, 18, 18, 0.68);
+  --app-surface-solid: #121212;
+  --app-surface-subtle: rgba(255, 255, 255, 0.07);
+  --app-border: rgba(255, 255, 255, 0.13);
+  --app-glass-edge: rgba(255, 255, 255, 0.11);
+  --app-glass-highlight: rgba(255, 255, 255, 0.12);
+  --app-glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  --app-text: #F5F5F5;
+  --app-muted: #A3A3A3;
+  --app-accent: #FAFAFA;
+  --app-accent-fg: #000000;
   --app-brand: #2DD4BF;
 }
 
@@ -64,6 +64,12 @@
       radial-gradient(circle at 55% 88%, rgba(139, 92, 246, 0.14) 0%, transparent 45%);
     background-attachment: fixed;
     color: var(--app-text);
+  }
+
+  :root[data-theme="dark"] body {
+    background-image:
+      radial-gradient(circle at 14% 10%, rgba(45, 212, 191, 0.09) 0%, transparent 40%),
+      radial-gradient(circle at 86% 85%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
   }
 }
 

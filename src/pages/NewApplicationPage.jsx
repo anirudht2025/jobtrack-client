@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../api/axiosInstance";
-import { ArrowLeft, Check, LoaderCircle, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, LoaderCircle, Sparkles } from "lucide-react";
 import { fromZonedTime } from "date-fns-tz";
 import { Link, useSearchParams } from "react-router";
 
 const inputClass =
-  "w-full rounded-lg border border-app-border bg-app-background px-3 py-2 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60";
+  "w-full rounded-lg border border-app-border bg-app-background/70 px-3 py-2 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60";
 
 const labelClass = "mb-1.5 block text-xs font-medium text-app-muted";
 
@@ -63,6 +63,15 @@ function getInitialFields(searchParams) {
 function NewApplicationPage() {
   const [searchParams] = useSearchParams();
   const [fields, setFields] = useState(() => getInitialFields(searchParams));
+  const [showMoreDetails, setShowMoreDetails] = useState(() =>
+    Boolean(
+      searchParams.get("location") ||
+        searchParams.get("salary") ||
+        searchParams.get("employmentType") ||
+        searchParams.get("workMode"),
+    ),
+  );
+  const [showDates, setShowDates] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractMessage, setExtractMessage] = useState(null);
@@ -126,6 +135,15 @@ function NewApplicationPage() {
           : current.workMode,
         salary: extracted.salary || current.salary,
       }));
+
+      if (
+        extracted.location ||
+        extracted.salary ||
+        extracted.employmentType ||
+        extracted.workMode
+      ) {
+        setShowMoreDetails(true);
+      }
 
       if (blocked) {
         setExtractMessage({
@@ -217,7 +235,7 @@ function NewApplicationPage() {
 
   return (
     <section
-      className="w-full max-w-3xl"
+      className="w-full max-w-2xl"
       aria-labelledby="new-application-title"
     >
       <header className="border-b border-app-border pb-4">
@@ -237,7 +255,7 @@ function NewApplicationPage() {
       </header>
 
       <form
-        className="mt-6 space-y-5 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6"
+        className="glass-panel mt-6 space-y-5 rounded-xl border border-app-border p-5 sm:p-6"
         onSubmit={handleSubmit}
       >
         <div>
@@ -318,9 +336,7 @@ function NewApplicationPage() {
               disabled={isSaving}
             />
           </div>
-        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="platform">
               Platform
@@ -367,195 +383,6 @@ function NewApplicationPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="location">
-              Location <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              className={inputClass}
-              id="location"
-              name="location"
-              type="text"
-              autoComplete="address-level2"
-              value={fields.location}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass} htmlFor="salary">
-              Salary <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              className={inputClass}
-              id="salary"
-              name="salary"
-              type="text"
-              placeholder="e.g. 12 LPA or $90k–$110k/year"
-              value={fields.salary}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className={labelClass} htmlFor="resumeId">
-            Resume submitted <span className="font-normal">(optional)</span>
-          </label>
-          <select
-            className={inputClass}
-            id="resumeId"
-            name="resumeId"
-            value={selectedResumeId}
-            onChange={(event) => setSelectedResumeId(event.target.value)}
-            disabled={isSaving || resumes.length === 0}
-          >
-            <option value="">No resume selected</option>
-            {resumes.map((resume) => (
-              <option key={resume.id} value={resume.id}>
-                {resume.roleTitle} — {resume.originalName}
-              </option>
-            ))}
-          </select>
-          {resumeLoadError && (
-            <p className="mt-1.5 text-xs text-app-muted">{resumeLoadError}</p>
-          )}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="employmentType">
-              Employment type <span className="font-normal">(optional)</span>
-            </label>
-            <select
-              className={inputClass}
-              id="employmentType"
-              name="employmentType"
-              value={fields.employmentType}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            >
-              <option value="">Not specified</option>
-              {EMPLOYMENT_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className={labelClass} htmlFor="workMode">
-              Work mode <span className="font-normal">(optional)</span>
-            </label>
-            <select
-              className={inputClass}
-              id="workMode"
-              name="workMode"
-              value={fields.workMode}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            >
-              <option value="">Not specified</option>
-              {WORK_MODES.map((mode) => (
-                <option key={mode} value={mode}>
-                  {mode}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="savedDate">
-              Date saved <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              className={inputClass}
-              id="savedDate"
-              name="savedDate"
-              type="date"
-              value={fields.savedDate}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass} htmlFor="appliedDate">
-              Date applied <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              className={inputClass}
-              id="appliedDate"
-              name="appliedDate"
-              type="date"
-              value={fields.appliedDate}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            />
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="interviewAt">
-              Interview date and time{" "}
-              <span className="font-normal">(optional)</span>
-            </label>
-            <input
-              className={inputClass}
-              id="interviewAt"
-              name="interviewAt"
-              type="datetime-local"
-              value={fields.interviewAt}
-              onChange={handleFieldChange}
-              disabled={isSaving}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass} htmlFor="interviewTimeZone">
-              Interview time zone
-            </label>
-            <input
-              className={inputClass}
-              id="interviewTimeZone"
-              name="interviewTimeZone"
-              type="text"
-              list="timezone-options"
-              value={fields.interviewTimeZone}
-              onChange={handleFieldChange}
-              placeholder="Asia/Kolkata"
-              disabled={isSaving}
-            />
-            <datalist id="timezone-options">
-              {timeZoneOptions.map((tz) => (
-                <option key={tz} value={tz} />
-              ))}
-            </datalist>
-          </div>
-        </div>
-
-        <div>
-          <label className={labelClass} htmlFor="followUpDate">
-            Follow-up date <span className="font-normal">(optional)</span>
-          </label>
-          <input
-            className={inputClass}
-            id="followUpDate"
-            name="followUpDate"
-            type="date"
-            value={fields.followUpDate}
-            onChange={handleFieldChange}
-            disabled={isSaving}
-          />
-        </div>
-
         <div>
           <label className={labelClass} htmlFor="notes">
             Notes <span className="font-normal">(optional)</span>
@@ -564,11 +391,229 @@ function NewApplicationPage() {
             className={inputClass}
             id="notes"
             name="notes"
-            rows="4"
+            rows="2"
             value={fields.notes}
             onChange={handleFieldChange}
             disabled={isSaving}
           />
+        </div>
+
+        <div className="space-y-2 border-t border-app-border pt-4">
+          <button
+            type="button"
+            onClick={() => setShowMoreDetails((open) => !open)}
+            aria-expanded={showMoreDetails}
+            className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium text-app-muted transition-colors hover:bg-app-surface-subtle hover:text-app-text"
+          >
+            <span>Role details &amp; resume</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform ${showMoreDetails ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {showMoreDetails && (
+            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+              <div>
+                <label className={labelClass} htmlFor="location">
+                  Location
+                </label>
+                <input
+                  className={inputClass}
+                  id="location"
+                  name="location"
+                  type="text"
+                  autoComplete="address-level2"
+                  value={fields.location}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="salary">
+                  Salary
+                </label>
+                <input
+                  className={inputClass}
+                  id="salary"
+                  name="salary"
+                  type="text"
+                  placeholder="e.g. 12 LPA or $100k"
+                  value={fields.salary}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="employmentType">
+                  Employment type
+                </label>
+                <select
+                  className={inputClass}
+                  id="employmentType"
+                  name="employmentType"
+                  value={fields.employmentType}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                >
+                  <option value="">Not specified</option>
+                  {EMPLOYMENT_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="workMode">
+                  Work mode
+                </label>
+                <select
+                  className={inputClass}
+                  id="workMode"
+                  name="workMode"
+                  value={fields.workMode}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                >
+                  <option value="">Not specified</option>
+                  {WORK_MODES.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className={labelClass} htmlFor="resumeId">
+                  Resume submitted
+                </label>
+                <select
+                  className={inputClass}
+                  id="resumeId"
+                  name="resumeId"
+                  value={selectedResumeId}
+                  onChange={(event) => setSelectedResumeId(event.target.value)}
+                  disabled={isSaving || resumes.length === 0}
+                >
+                  <option value="">No resume selected</option>
+                  {resumes.map((resume) => (
+                    <option key={resume.id} value={resume.id}>
+                      {resume.roleTitle} — {resume.originalName}
+                    </option>
+                  ))}
+                </select>
+                {resumeLoadError && (
+                  <p className="mt-1.5 text-xs text-app-muted">{resumeLoadError}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowDates((open) => !open)}
+            aria-expanded={showDates}
+            className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium text-app-muted transition-colors hover:bg-app-surface-subtle hover:text-app-text"
+          >
+            <span>Dates &amp; interview</span>
+            <ChevronDown
+              size={14}
+              className={`transition-transform ${showDates ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {showDates && (
+            <div className="grid gap-4 pt-2 sm:grid-cols-2">
+              <div>
+                <label className={labelClass} htmlFor="savedDate">
+                  Date saved
+                </label>
+                <input
+                  className={inputClass}
+                  id="savedDate"
+                  name="savedDate"
+                  type="date"
+                  value={fields.savedDate}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="appliedDate">
+                  Date applied
+                </label>
+                <input
+                  className={inputClass}
+                  id="appliedDate"
+                  name="appliedDate"
+                  type="date"
+                  value={fields.appliedDate}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="interviewAt">
+                  Interview date &amp; time
+                </label>
+                <input
+                  className={inputClass}
+                  id="interviewAt"
+                  name="interviewAt"
+                  type="datetime-local"
+                  value={fields.interviewAt}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="interviewTimeZone">
+                  Interview time zone
+                </label>
+                <input
+                  className={inputClass}
+                  id="interviewTimeZone"
+                  name="interviewTimeZone"
+                  type="text"
+                  list="timezone-options"
+                  value={fields.interviewTimeZone}
+                  onChange={handleFieldChange}
+                  placeholder="Asia/Kolkata"
+                  disabled={isSaving}
+                />
+                <datalist id="timezone-options">
+                  {timeZoneOptions.map((tz) => (
+                    <option key={tz} value={tz} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="followUpDate">
+                  Follow-up date
+                </label>
+                <input
+                  className={inputClass}
+                  id="followUpDate"
+                  name="followUpDate"
+                  type="date"
+                  value={fields.followUpDate}
+                  onChange={handleFieldChange}
+                  disabled={isSaving}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {feedback?.type === "success" ? (

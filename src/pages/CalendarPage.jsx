@@ -4,10 +4,16 @@ import {
   ArrowLeft,
   ArrowRight,
   BellRing,
+  CalendarPlus,
   Clock3,
+  Download,
   MessageSquareText,
 } from "lucide-react";
 import api from "../api/axiosInstance";
+import {
+  buildGoogleCalendarUrl,
+  downloadInterviewIcs,
+} from "../utils/calendarExport";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_GRID_STYLE = {
@@ -205,20 +211,15 @@ function CalendarPage() {
 
   return (
     <section className="w-full" aria-labelledby="calendar-title">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
-        <div>
-          <h1 id="calendar-title" className="text-2xl font-semibold tracking-tight">
-            Calendar
-          </h1>
-          <p className="mt-1 text-sm text-app-muted">
-            Interview dates and upcoming follow-up reminders.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-4">
+        <h1 id="calendar-title" className="text-xl font-semibold tracking-tight">
+          Calendar
+        </h1>
         <Link
           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-3.5 text-sm font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
           to="/applications"
         >
-          Manage applications <ArrowRight size={14} aria-hidden="true" />
+          Applications <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </header>
 
@@ -241,7 +242,7 @@ function CalendarPage() {
 
       {!isLoading && !error && (
         <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
-          <section className="min-w-0 rounded-xl border border-app-border bg-app-surface p-4 sm:p-5" aria-label={`${monthTitle} calendar`}>
+          <section className="glass-panel min-w-0 rounded-xl border border-app-border p-4 sm:p-5" aria-label={`${monthTitle} calendar`}>
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
               <div>
                 <h2 className="text-lg font-semibold tracking-tight">{monthTitle}</h2>
@@ -359,60 +360,81 @@ function CalendarPage() {
                     {selectedEvent.notes}
                   </p>
                 )}
+                {selectedEvent.type === "Interview" && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-app-border pt-3">
+                    <a
+                      href={buildGoogleCalendarUrl({
+                        company: selectedEvent.company,
+                        title: selectedEvent.title,
+                        interviewAt: selectedEvent.date,
+                        notes: selectedEvent.notes,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-2.5 text-xs font-medium text-app-text transition-colors hover:bg-app-surface-subtle"
+                    >
+                      <CalendarPlus size={13} aria-hidden="true" />
+                      Add to Google Calendar
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadInterviewIcs({
+                          id: selectedEvent.applicationId,
+                          company: selectedEvent.company,
+                          title: selectedEvent.title,
+                          interviewAt: selectedEvent.date,
+                          notes: selectedEvent.notes,
+                        })
+                      }
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-2.5 text-xs font-medium text-app-text transition-colors hover:bg-app-surface-subtle"
+                    >
+                      <Download size={13} aria-hidden="true" />
+                      Download .ics
+                    </button>
+                  </div>
+                )}
               </article>
             )}
           </section>
 
-          <aside className="rounded-xl border border-app-border bg-app-surface p-5" aria-labelledby="reminders-title">
-            <div className="flex items-start gap-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-brand">
-                <BellRing size={16} aria-hidden="true" />
+          <aside className="glass-panel rounded-xl border border-app-border p-5" aria-labelledby="reminders-title">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-brand">
+                <BellRing size={15} aria-hidden="true" />
               </span>
-              <div>
-                <h2 id="reminders-title" className="text-base font-semibold">Reminders</h2>
-                <p className="mt-0.5 text-xs text-app-muted">Overdue follow-ups and dates in the next 7 days.</p>
-              </div>
+              <h2 id="reminders-title" className="text-sm font-semibold">Reminders</h2>
             </div>
 
-            <div className="mt-4 border-b border-app-border pb-4">
+            <div className="mt-3.5 border-b border-app-border pb-3.5">
               {notificationPermission === "granted" ? (
                 <p className="text-xs font-medium text-app-brand" role="status">
-                  Browser reminders are enabled while JobTrack is open.
+                  Browser reminders enabled
                 </p>
               ) : notificationPermission === "denied" ? (
                 <p className="text-xs text-app-muted">
-                  Notifications are blocked in your browser settings.
+                  Notifications blocked in browser settings.
                 </p>
               ) : notificationPermission === "unsupported" ? (
                 <p className="text-xs text-app-muted">
-                  This browser does not support notifications.
+                  Browser notifications unsupported.
                 </p>
               ) : (
-                <div className="space-y-2.5">
-                  <p className="text-xs leading-5 text-app-muted">
-                    Get a reminder 30 minutes before each interview and on the day a follow-up is due.
-                  </p>
-                  <button
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
-                    type="button"
-                    onClick={enableBrowserNotifications}
-                  >
-                    <BellRing size={13} aria-hidden="true" />
-                    Enable notifications
-                  </button>
-                </div>
+                <button
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+                  type="button"
+                  onClick={enableBrowserNotifications}
+                >
+                  <BellRing size={13} aria-hidden="true" />
+                  Enable browser notifications
+                </button>
               )}
             </div>
 
             {reminders.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-app-border p-4">
-                <p className="text-xs leading-5 text-app-muted">
-                  You’re all caught up. Add interview or follow-up dates to an application to see reminders here.
-                </p>
-                <Link className="mt-2 inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4" to="/applications">
-                  Set a reminder <ArrowRight size={12} aria-hidden="true" />
-                </Link>
-              </div>
+              <p className="mt-4 text-xs text-app-muted">
+                No upcoming reminders.
+              </p>
             ) : (
               <ul className="mt-4 space-y-2.5">
                 {reminders.map((reminder) => {

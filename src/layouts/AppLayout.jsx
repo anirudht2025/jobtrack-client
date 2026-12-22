@@ -10,12 +10,14 @@ import {
   Menu,
   Moon,
   Plus,
+  Search,
   Sun,
   UserRound,
   X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import api from "../api/axiosInstance";
+import CommandPalette from "../components/CommandPalette";
 import {
   sessionCheckFailed,
   sessionCheckStarted,
@@ -110,6 +112,7 @@ function AppLayout() {
   const [isLogoutConfirmationOpen, setIsLogoutConfirmationOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [reminderCount, setReminderCount] = useState(0);
   const [reminders, setReminders] = useState([]);
   const [notificationPermission, setNotificationPermission] = useState(
@@ -243,7 +246,7 @@ function AppLayout() {
     };
   }, [authStatus, navigate, notificationPermission, reminders]);
 
-  function handleThemeToggle() {
+  const handleThemeToggle = useCallback(() => {
     const nextTheme = theme === "dark" ? "light" : "dark";
 
     document.documentElement.dataset.theme = nextTheme;
@@ -254,7 +257,21 @@ function AppLayout() {
     } catch {
       // The switch still works for this visit if storage is unavailable.
     }
-  }
+  }, [dispatch, theme]);
+
+  useEffect(() => {
+    if (authStatus !== "authenticated") return undefined;
+
+    function handleGlobalKeyDown(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsCommandPaletteOpen((open) => !open);
+      }
+    }
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [authStatus]);
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -389,7 +406,7 @@ function AppLayout() {
             aria-modal="true"
             aria-labelledby="logout-confirmation-title"
             aria-describedby="logout-confirmation-description"
-            className="w-full max-w-sm rounded-xl border border-app-border bg-app-surface p-6 text-app-text shadow-xl"
+            className="glass-modal w-full max-w-sm rounded-2xl border border-app-border p-6 text-app-text"
             onKeyDown={(event) => {
               if (event.key === "Escape" && !isLoggingOut) {
                 setIsLogoutConfirmationOpen(false);
@@ -442,10 +459,18 @@ function AppLayout() {
         </div>
       )}
 
+      {authStatus === "authenticated" && isCommandPaletteOpen && (
+        <CommandPalette
+          onClose={() => setIsCommandPaletteOpen(false)}
+          theme={theme}
+          onToggleTheme={handleThemeToggle}
+        />
+      )}
+
       {authStatus === "authenticated" ? (
         <div className="flex min-h-screen flex-col md:flex-row">
           {/* Desktop sidebar */}
-          <aside className="hidden w-60 shrink-0 flex-col border-r border-app-border bg-app-surface md:sticky md:top-0 md:flex md:h-screen">
+          <aside className="glass-panel hidden w-60 shrink-0 flex-col border-r border-app-border md:sticky md:top-0 md:flex md:h-screen">
             <div className="flex h-14 items-center justify-between border-b border-app-border px-4">
               <Link to="/dashboard" className="flex items-center gap-2.5">
                 <BrandMark />
@@ -454,7 +479,7 @@ function AppLayout() {
               {themeToggleButton}
             </div>
 
-            <div className="p-3">
+            <div className="space-y-2 p-3">
               <Link
                 to="/applications/new"
                 className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-app-accent px-3 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
@@ -462,6 +487,17 @@ function AppLayout() {
                 <Plus size={15} aria-hidden="true" />
                 New application
               </Link>
+              <button
+                type="button"
+                onClick={() => setIsCommandPaletteOpen(true)}
+                className="flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border border-app-border bg-app-background/50 px-2.5 text-xs text-app-muted transition-colors hover:bg-app-surface-subtle hover:text-app-text"
+              >
+                <span className="flex items-center gap-2">
+                  <Search size={13} aria-hidden="true" />
+                  Quick search…
+                </span>
+                <kbd className="font-mono text-[10px] opacity-80">⌘K</kbd>
+              </button>
             </div>
 
             <nav className="flex-1 overflow-y-auto px-3 py-1" aria-label="Main navigation">
@@ -495,7 +531,7 @@ function AppLayout() {
           </aside>
 
           {/* Mobile topbar */}
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-app-border bg-app-surface/95 px-4 backdrop-blur-sm md:hidden">
+          <header className="glass-panel sticky top-0 z-30 flex h-14 items-center justify-between border-b border-app-border px-4 md:hidden">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -518,6 +554,14 @@ function AppLayout() {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsCommandPaletteOpen(true)}
+                aria-label="Open command palette"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-app-border text-app-muted transition-colors hover:bg-app-surface-subtle hover:text-app-text"
+              >
+                <Search size={15} aria-hidden="true" />
+              </button>
               <Link
                 to="/applications/new"
                 aria-label="New application"
@@ -561,7 +605,7 @@ function AppLayout() {
         </div>
       ) : (
         <div className="flex min-h-screen flex-col">
-          <header className="sticky top-0 z-30 border-b border-app-border bg-app-surface/90 backdrop-blur-sm">
+          <header className="glass-panel sticky top-0 z-30 border-b border-app-border">
             <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
               <Link to="/" className="flex items-center gap-2.5">
                 <BrandMark />

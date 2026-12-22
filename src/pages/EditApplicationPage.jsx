@@ -30,6 +30,14 @@ const statuses = [
   "Withdrawn",
 ];
 
+const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract", "Internship", "Freelance"];
+const WORK_MODES = ["Remote", "Hybrid", "On-site"];
+const defaultTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const timeZoneOptions =
+  typeof Intl.supportedValuesOf === "function"
+    ? Intl.supportedValuesOf("timeZone")
+    : [defaultTimeZone];
+
 function dateInputValue(value) {
   if (!value) return "";
 
@@ -167,9 +175,9 @@ function EditApplicationPage() {
       className="w-full max-w-3xl"
       aria-labelledby="edit-application-title"
     >
-      <header className="border-b border-app-border pb-5">
+      <header className="border-b border-app-border pb-4">
         <Link
-          className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-text"
+          className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-text"
           to="/applications"
         >
           <ArrowLeft size={13} aria-hidden="true" />
@@ -177,13 +185,10 @@ function EditApplicationPage() {
         </Link>
         <h1
           id="edit-application-title"
-          className="text-2xl font-semibold tracking-tight"
+          className="text-xl font-semibold tracking-tight"
         >
-          Edit application
+          {application.company} · {application.title}
         </h1>
-        <p className="mt-1 text-sm text-app-muted">
-          Update the job details for {application.company}.
-        </p>
       </header>
 
       <form
@@ -333,9 +338,9 @@ function EditApplicationPage() {
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-xs text-app-muted">
-            {resumeLoadError || "Track which resume version you sent for this role."}
-          </p>
+          {resumeLoadError && (
+            <p className="mt-1.5 text-xs text-app-muted">{resumeLoadError}</p>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -343,26 +348,52 @@ function EditApplicationPage() {
             <label className={labelClass} htmlFor="employmentType">
               Employment type <span className="font-normal">(optional)</span>
             </label>
-            <input
+            <select
               className={inputClass}
               id="employmentType"
               name="employmentType"
               defaultValue={application.employmentType ?? ""}
               disabled={isSaving}
-            />
+            >
+              <option value="">Not specified</option>
+              {application.employmentType &&
+                !EMPLOYMENT_TYPES.includes(application.employmentType) && (
+                  <option value={application.employmentType}>
+                    {application.employmentType}
+                  </option>
+                )}
+              {EMPLOYMENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className={labelClass} htmlFor="workMode">
               Work mode <span className="font-normal">(optional)</span>
             </label>
-            <input
+            <select
               className={inputClass}
               id="workMode"
               name="workMode"
               defaultValue={application.workMode ?? ""}
               disabled={isSaving}
-            />
+            >
+              <option value="">Not specified</option>
+              {application.workMode &&
+                !WORK_MODES.includes(application.workMode) && (
+                  <option value={application.workMode}>
+                    {application.workMode}
+                  </option>
+                )}
+              {WORK_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {mode}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -425,13 +456,18 @@ function EditApplicationPage() {
               id="interviewTimeZone"
               name="interviewTimeZone"
               type="text"
+              list="timezone-options"
               defaultValue={
-                application.interviewTimeZone ||
-                Intl.DateTimeFormat().resolvedOptions().timeZone
+                application.interviewTimeZone || defaultTimeZone
               }
               placeholder="Asia/Kolkata"
               disabled={isSaving}
             />
+            <datalist id="timezone-options">
+              {timeZoneOptions.map((tz) => (
+                <option key={tz} value={tz} />
+              ))}
+            </datalist>
           </div>
         </div>
 

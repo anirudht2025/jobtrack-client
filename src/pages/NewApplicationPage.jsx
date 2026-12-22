@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import api from "../api/axiosInstance";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Sparkles } from "lucide-react";
 import { fromZonedTime } from "date-fns-tz";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 const inputClass =
   "w-full rounded-lg border border-app-border bg-app-background px-3 py-2 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60";
@@ -10,9 +10,62 @@ const inputClass =
 const labelClass = "mb-1.5 block text-xs font-medium text-app-muted";
 
 const defaultTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const timeZoneOptions =
+  typeof Intl.supportedValuesOf === "function"
+    ? Intl.supportedValuesOf("timeZone")
+    : [defaultTimeZone];
+const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract", "Internship", "Freelance"];
+const WORK_MODES = ["Remote", "Hybrid", "On-site"];
+const PLATFORMS = [
+  "LinkedIn",
+  "Naukri",
+  "Indeed",
+  "Glassdoor",
+  "Foundit",
+  "Monster",
+  "Company Website",
+  "Other",
+];
+const STATUSES = [
+  "Saved",
+  "Applied",
+  "Screening",
+  "Interview",
+  "Offer",
+  "Rejected",
+  "Withdrawn",
+];
+
+function getInitialFields(searchParams) {
+  const paramPlatform = searchParams.get("platform") || "";
+  const paramEmployment = searchParams.get("employmentType") || "";
+  const paramWorkMode = searchParams.get("workMode") || "";
+
+  return {
+    originalUrl: searchParams.get("url") || "",
+    company: searchParams.get("company") || "",
+    title: searchParams.get("title") || "",
+    platform: PLATFORMS.includes(paramPlatform) ? paramPlatform : "",
+    status: "Saved",
+    location: searchParams.get("location") || "",
+    employmentType: EMPLOYMENT_TYPES.includes(paramEmployment) ? paramEmployment : "",
+    workMode: WORK_MODES.includes(paramWorkMode) ? paramWorkMode : "",
+    salary: searchParams.get("salary") || "",
+    savedDate: "",
+    appliedDate: "",
+    interviewAt: "",
+    interviewTimeZone: defaultTimeZone,
+    followUpDate: "",
+    notes: "",
+  };
+}
 
 function NewApplicationPage() {
+  const [searchParams] = useSearchParams();
+  const [fields, setFields] = useState(() => getInitialFields(searchParams));
   const [isSaving, setIsSaving] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractMessage, setExtractMessage] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [resumes, setResumes] = useState([]);
   const [selectedResumeId, setSelectedResumeId] = useState("");
@@ -33,14 +86,85 @@ function NewApplicationPage() {
     return () => controller.abort();
   }, []);
 
+  function handleFieldChange(event) {
+    const { name, value } = event.target;
+    setFields((current) => ({ ...current, [name]: value }));
+  }
+
+  async function handleExtractFromUrl() {
+    const targetUrl = fields.originalUrl.trim();
+    if (!targetUrl) {
+      setExtractMessage({
+        type: "error",
+        text: "Paste a job URL first.",
+      });
+      return;
+    }
+
+    setExtractMessage(null);
+    setIsExtracting(true);
+
+    try {
+      const response = await api.post("/api/applications/extract", {
+        url: targetUrl,
+      });
+
+      const { platform, blocked, extracted = {} } = response.data;
+      const filledKeys = Object.keys(extracted).filter((key) => extracted[key]);
+
+      setFields((current) => ({
+        ...current,
+        platform: PLATFORMS.includes(platform) ? platform : current.platform,
+        company: extracted.company || current.company,
+        title: extracted.title || current.title,
+        location: extracted.location || current.location,
+        employmentType: EMPLOYMENT_TYPES.includes(extracted.employmentType)
+          ? extracted.employmentType
+          : current.employmentType,
+        workMode: WORK_MODES.includes(extracted.workMode)
+          ? extracted.workMode
+          : current.workMode,
+        salary: extracted.salary || current.salary,
+      }));
+
+      if (blocked) {
+        setExtractMessage({
+          type: "info",
+          text: `Site blocked automated preview — platform set to ${platform}.`,
+        });
+      } else if (filledKeys.length > 0) {
+        setExtractMessage({
+          type: "success",
+          text: `Extracted ${filledKeys.length} ${filledKeys.length === 1 ? "field" : "fields"} (${platform}).`,
+        });
+      } else {
+        setExtractMessage({
+          type: "info",
+          text: `No structured job details found — platform set to ${platform}.`,
+        });
+      }
+    } catch (requestError) {
+      setExtractMessage({
+        type: "error",
+        text:
+          requestError.response?.data?.details?.[0]?.message ||
+          requestError.response?.data?.error ||
+          "Could not read that URL.",
+      });
+    } finally {
+      setIsExtracting(false);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setFeedback(null);
     setIsSaving(true);
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const applicationData = Object.fromEntries(formData.entries());
+    const applicationData = { ...fields };
+    if (selectedResumeId) {
+      applicationData.resumeId = selectedResumeId;
+    }
 
     if (applicationData.interviewAt) {
       applicationData.interviewAt = fromZonedTime(
@@ -59,8 +183,25 @@ function NewApplicationPage() {
         message: "Application saved.",
       });
 
-      form.reset();
+      setFields({
+        originalUrl: "",
+        company: "",
+        title: "",
+        platform: "",
+        status: "Saved",
+        location: "",
+        employmentType: "",
+        workMode: "",
+        salary: "",
+        savedDate: "",
+        appliedDate: "",
+        interviewAt: "",
+        interviewTimeZone: defaultTimeZone,
+        followUpDate: "",
+        notes: "",
+      });
       setSelectedResumeId("");
+      setExtractMessage(null);
     } catch (error) {
       setFeedback({
         type: "error",
@@ -79,9 +220,9 @@ function NewApplicationPage() {
       className="w-full max-w-3xl"
       aria-labelledby="new-application-title"
     >
-      <header className="border-b border-app-border pb-5">
+      <header className="border-b border-app-border pb-4">
         <Link
-          className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-text"
+          className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-text"
           to="/applications"
         >
           <ArrowLeft size={13} aria-hidden="true" />
@@ -89,19 +230,61 @@ function NewApplicationPage() {
         </Link>
         <h1
           id="new-application-title"
-          className="text-2xl font-semibold tracking-tight"
+          className="text-xl font-semibold tracking-tight"
         >
-          Add an application
+          New application
         </h1>
-        <p className="mt-1 text-sm text-app-muted">
-          Record the role details, dates, and resume version you used.
-        </p>
       </header>
 
       <form
         className="mt-6 space-y-5 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6"
         onSubmit={handleSubmit}
       >
+        <div>
+          <label className={labelClass} htmlFor="originalUrl">
+            Job URL <span className="font-normal">(optional)</span>
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              className={inputClass}
+              id="originalUrl"
+              name="originalUrl"
+              type="url"
+              placeholder="https://jobs.lever.co/company/role"
+              value={fields.originalUrl}
+              onChange={handleFieldChange}
+              disabled={isSaving || isExtracting}
+            />
+            <button
+              type="button"
+              onClick={handleExtractFromUrl}
+              disabled={isSaving || isExtracting || !fields.originalUrl.trim()}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-app-border bg-app-surface-subtle px-3.5 text-xs font-medium text-app-text transition-colors hover:bg-app-border/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isExtracting ? (
+                <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles size={14} className="text-app-brand" aria-hidden="true" />
+              )}
+              {isExtracting ? "Extracting…" : "Autofill"}
+            </button>
+          </div>
+          {extractMessage && (
+            <p
+              className={`mt-1.5 text-xs ${
+                extractMessage.type === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : extractMessage.type === "success"
+                    ? "text-app-brand"
+                    : "text-app-muted"
+              }`}
+              role={extractMessage.type === "error" ? "alert" : "status"}
+            >
+              {extractMessage.text}
+            </p>
+          )}
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="company">
@@ -114,6 +297,8 @@ function NewApplicationPage() {
               type="text"
               autoComplete="organization"
               required
+              value={fields.company}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -128,23 +313,11 @@ function NewApplicationPage() {
               name="title"
               type="text"
               required
+              value={fields.title}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
-        </div>
-
-        <div>
-          <label className={labelClass} htmlFor="originalUrl">
-            Original job URL <span className="font-normal">(optional)</span>
-          </label>
-          <input
-            className={inputClass}
-            id="originalUrl"
-            name="originalUrl"
-            type="url"
-            placeholder="https://example.com/job"
-            disabled={isSaving}
-          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -156,21 +329,19 @@ function NewApplicationPage() {
               className={inputClass}
               id="platform"
               name="platform"
-              defaultValue=""
+              value={fields.platform}
+              onChange={handleFieldChange}
               required
               disabled={isSaving}
             >
               <option value="" disabled>
                 Choose a platform
               </option>
-              <option>LinkedIn</option>
-              <option>Naukri</option>
-              <option>Indeed</option>
-              <option>Glassdoor</option>
-              <option>Foundit</option>
-              <option>Monster</option>
-              <option>Company Website</option>
-              <option>Other</option>
+              {PLATFORMS.map((platform) => (
+                <option key={platform} value={platform}>
+                  {platform}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -182,20 +353,16 @@ function NewApplicationPage() {
               className={inputClass}
               id="status"
               name="status"
-              defaultValue=""
+              value={fields.status}
+              onChange={handleFieldChange}
               required
               disabled={isSaving}
             >
-              <option value="" disabled>
-                Choose a status
-              </option>
-              <option>Saved</option>
-              <option>Applied</option>
-              <option>Screening</option>
-              <option>Interview</option>
-              <option>Offer</option>
-              <option>Rejected</option>
-              <option>Withdrawn</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -211,6 +378,8 @@ function NewApplicationPage() {
               name="location"
               type="text"
               autoComplete="address-level2"
+              value={fields.location}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -225,6 +394,8 @@ function NewApplicationPage() {
               name="salary"
               type="text"
               placeholder="e.g. 12 LPA or $90k–$110k/year"
+              value={fields.salary}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -249,12 +420,9 @@ function NewApplicationPage() {
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-xs text-app-muted">
-            {resumeLoadError ||
-              (resumes.length === 0
-                ? "Save resumes in your profile to select one here."
-                : "Keep track of the resume version you sent for this role.")}
-          </p>
+          {resumeLoadError && (
+            <p className="mt-1.5 text-xs text-app-muted">{resumeLoadError}</p>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -262,26 +430,42 @@ function NewApplicationPage() {
             <label className={labelClass} htmlFor="employmentType">
               Employment type <span className="font-normal">(optional)</span>
             </label>
-            <input
+            <select
               className={inputClass}
               id="employmentType"
               name="employmentType"
-              type="text"
+              value={fields.employmentType}
+              onChange={handleFieldChange}
               disabled={isSaving}
-            />
+            >
+              <option value="">Not specified</option>
+              {EMPLOYMENT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className={labelClass} htmlFor="workMode">
               Work mode <span className="font-normal">(optional)</span>
             </label>
-            <input
+            <select
               className={inputClass}
               id="workMode"
               name="workMode"
-              type="text"
+              value={fields.workMode}
+              onChange={handleFieldChange}
               disabled={isSaving}
-            />
+            >
+              <option value="">Not specified</option>
+              {WORK_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {mode}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -295,6 +479,8 @@ function NewApplicationPage() {
               id="savedDate"
               name="savedDate"
               type="date"
+              value={fields.savedDate}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -308,6 +494,8 @@ function NewApplicationPage() {
               id="appliedDate"
               name="appliedDate"
               type="date"
+              value={fields.appliedDate}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -324,6 +512,8 @@ function NewApplicationPage() {
               id="interviewAt"
               name="interviewAt"
               type="datetime-local"
+              value={fields.interviewAt}
+              onChange={handleFieldChange}
               disabled={isSaving}
             />
           </div>
@@ -337,10 +527,17 @@ function NewApplicationPage() {
               id="interviewTimeZone"
               name="interviewTimeZone"
               type="text"
-              defaultValue={defaultTimeZone}
+              list="timezone-options"
+              value={fields.interviewTimeZone}
+              onChange={handleFieldChange}
               placeholder="Asia/Kolkata"
               disabled={isSaving}
             />
+            <datalist id="timezone-options">
+              {timeZoneOptions.map((tz) => (
+                <option key={tz} value={tz} />
+              ))}
+            </datalist>
           </div>
         </div>
 
@@ -353,6 +550,8 @@ function NewApplicationPage() {
             id="followUpDate"
             name="followUpDate"
             type="date"
+            value={fields.followUpDate}
+            onChange={handleFieldChange}
             disabled={isSaving}
           />
         </div>
@@ -366,6 +565,8 @@ function NewApplicationPage() {
             id="notes"
             name="notes"
             rows="4"
+            value={fields.notes}
+            onChange={handleFieldChange}
             disabled={isSaving}
           />
         </div>

@@ -2,26 +2,34 @@
 
 :root {
   color-scheme: light;
-  --app-background: #FAFAFA;
-  --app-surface: #FFFFFF;
-  --app-surface-subtle: #F4F4F5;
-  --app-border: #E4E4E7;
-  --app-text: #09090B;
-  --app-muted: #71717A;
+  --app-background: #EEF1F6;
+  --app-surface: rgba(255, 255, 255, 0.58);
+  --app-surface-solid: #FFFFFF;
+  --app-surface-subtle: rgba(255, 255, 255, 0.48);
+  --app-border: rgba(255, 255, 255, 0.72);
+  --app-glass-edge: rgba(15, 23, 42, 0.08);
+  --app-glass-highlight: rgba(255, 255, 255, 0.9);
+  --app-glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.07);
+  --app-text: #0F172A;
+  --app-muted: #525B6C;
   --app-accent: #18181B;
-  --app-accent-fg: #FAFAFA;
+  --app-accent-fg: #FFFFFF;
   --app-brand: #0D9488;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-background: #09090B;
-  --app-surface: #111114;
-  --app-surface-subtle: #18181B;
-  --app-border: #27272A;
-  --app-text: #FAFAFA;
+  --app-background: #07090E;
+  --app-surface: rgba(24, 26, 32, 0.54);
+  --app-surface-solid: #14161C;
+  --app-surface-subtle: rgba(255, 255, 255, 0.08);
+  --app-border: rgba(255, 255, 255, 0.14);
+  --app-glass-edge: rgba(255, 255, 255, 0.12);
+  --app-glass-highlight: rgba(255, 255, 255, 0.16);
+  --app-glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --app-text: #F8FAFC;
   --app-muted: #A1A1AA;
-  --app-accent: #FAFAFA;
+  --app-accent: #F8FAFC;
   --app-accent-fg: #09090B;
   --app-brand: #2DD4BF;
 }
@@ -29,8 +37,9 @@
 @theme inline {
   --color-app-background: var(--app-background);
   --color-app-surface: var(--app-surface);
+  --color-app-surface-solid: var(--app-surface-solid);
   --color-app-surface-subtle: var(--app-surface-subtle);
-  --color-app-border: var(--app-border);
+  --color-app-border: var(--app-glass-edge);
   --color-app-text: var(--app-text);
   --color-app-muted: var(--app-muted);
   --color-app-accent: var(--app-accent);
@@ -49,8 +58,33 @@
 
   body {
     background-color: var(--app-background);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(13, 148, 136, 0.22) 0%, transparent 42%),
+      radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.2) 0%, transparent 40%),
+      radial-gradient(circle at 55% 88%, rgba(139, 92, 246, 0.14) 0%, transparent 45%);
+    background-attachment: fixed;
     color: var(--app-text);
   }
+}
+
+.glass-panel {
+  background-color: var(--app-surface);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-color: var(--app-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--app-glass-highlight),
+    var(--app-glass-shadow);
+}
+
+.glass-modal {
+  background-color: var(--app-surface);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border-color: var(--app-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--app-glass-highlight),
+    0 24px 56px -12px rgba(0, 0, 0, 0.32);
 }
 
 .calendar-day-grid > * {

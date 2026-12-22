@@ -31,6 +31,16 @@ const STATUS_BADGE_STYLES = {
     "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-400 dark:ring-zinc-700",
 };
 
+const STATUS_DOT_COLORS = {
+  Saved: "bg-zinc-400 dark:bg-zinc-500",
+  Applied: "bg-sky-500",
+  Screening: "bg-violet-500",
+  Interview: "bg-amber-500",
+  Offer: "bg-emerald-500",
+  Rejected: "bg-rose-500",
+  Withdrawn: "bg-zinc-400 dark:bg-zinc-600",
+};
+
 function formatDate(value) {
   if (!value) return "";
 
@@ -122,18 +132,13 @@ function DashboardPage() {
 
   return (
     <section className="w-full" aria-labelledby="dashboard-title">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
-        <div>
-          <h1
-            id="dashboard-title"
-            className="text-2xl font-semibold tracking-tight"
-          >
-            {user?.name ? `Welcome back, ${user.name}` : "Dashboard"}
-          </h1>
-          <p className="mt-1 text-sm text-app-muted">
-            Overview of your active applications, upcoming dates, and recent activity.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-4">
+        <h1
+          id="dashboard-title"
+          className="text-xl font-semibold tracking-tight"
+        >
+          {user?.name ? `Welcome back, ${user.name}` : "Dashboard"}
+        </h1>
 
         <Link
           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-app-accent px-3.5 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
@@ -168,7 +173,7 @@ function DashboardPage() {
         <div className="mt-6 space-y-6">
           <div className="grid gap-6 lg:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)]">
             <section
-              className="flex flex-col justify-between rounded-xl border border-app-border bg-app-surface p-5"
+              className="glass-panel flex flex-col justify-between rounded-xl border border-app-border p-5"
               aria-labelledby="total-applications-title"
             >
               <div>
@@ -191,62 +196,112 @@ function DashboardPage() {
             </section>
 
             <section
-              className="rounded-xl border border-app-border bg-app-surface p-5"
+              className="glass-panel rounded-xl border border-app-border p-5"
               aria-labelledby="status-breakdown-title"
             >
-              <h2
-                id="status-breakdown-title"
-                className="text-sm font-medium text-app-muted"
-              >
-                Applications by status
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2
+                  id="status-breakdown-title"
+                  className="text-sm font-medium text-app-muted"
+                >
+                  Pipeline by status
+                </h2>
+                {summary.totalApplications > 0 && (
+                  <span className="font-mono text-xs text-app-muted">
+                    {summary.totalApplications} total
+                  </span>
+                )}
+              </div>
 
               {summary.totalApplications === 0 ? (
-                <div className="mt-4">
-                  <p className="text-sm text-app-muted">
-                    Your status breakdown will appear after you add an application.
-                  </p>
-                  <Link
-                    className="mt-3 inline-block text-sm font-medium text-app-text underline underline-offset-4"
-                    to="/applications/new"
-                  >
-                    Add your first application
-                  </Link>
-                </div>
+                <p className="mt-4 text-sm text-app-muted">No applications yet.</p>
               ) : (
-                <ul className="mt-3 divide-y divide-app-border">
-                  {summary.statusDistribution.map((item) => (
-                    <li
-                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
-                      key={item.status}
-                    >
-                      <span className="text-app-text">{item.status}</span>
-                      <span className="font-mono font-medium tabular-nums text-app-text">
-                        {item.count}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-4 space-y-4">
+                  <div
+                    className="flex h-2 w-full overflow-hidden rounded-full bg-app-surface-subtle"
+                    aria-hidden="true"
+                  >
+                    {summary.statusDistribution
+                      .filter((item) => item.count > 0)
+                      .map((item) => {
+                        const width = (item.count / summary.totalApplications) * 100;
+                        return (
+                          <div
+                            key={item.status}
+                            className={`h-full transition-all duration-300 first:rounded-l-full last:rounded-r-full ${
+                              STATUS_DOT_COLORS[item.status] ?? "bg-app-brand"
+                            }`}
+                            style={{ width: `${width}%` }}
+                            title={`${item.status}: ${item.count}`}
+                          />
+                        );
+                      })}
+                  </div>
+
+                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {summary.statusDistribution.map((item) => {
+                      const pct = Math.round(
+                        (item.count / summary.totalApplications) * 100,
+                      );
+                      const isEmpty = item.count === 0;
+
+                      return (
+                        <li key={item.status}>
+                          <Link
+                            to={`/applications?status=${encodeURIComponent(item.status)}`}
+                            className={`block rounded-lg border px-3 py-2.5 transition-all hover:border-app-brand/50 hover:bg-app-surface-subtle ${
+                              isEmpty
+                                ? "border-app-border/60 bg-app-background/40 opacity-60 hover:opacity-100"
+                                : "border-app-border bg-app-background/60"
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={`size-2 shrink-0 rounded-full ${
+                                  STATUS_DOT_COLORS[item.status] ?? "bg-app-brand"
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate text-xs font-medium text-app-muted">
+                                {item.status}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                              <span className="font-mono text-lg font-semibold tabular-nums text-app-text">
+                                {item.count}
+                              </span>
+                              {!isEmpty && (
+                                <span className="font-mono text-[11px] tabular-nums text-app-muted">
+                                  {pct}%
+                                </span>
+                              )}
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               )}
             </section>
           </div>
 
           <section
-            className="rounded-xl border border-app-border bg-app-surface p-5"
+            className="glass-panel rounded-xl border border-app-border p-5"
             aria-labelledby="activity-trend-title"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="activity-trend-title" className="text-base font-semibold">
-                Application activity
+              <h2 id="activity-trend-title" className="text-sm font-semibold">
+                Activity
               </h2>
-              <p className="text-xs text-app-muted">
-                Applications added per day · last 30 days · UTC
+              <p className="font-mono text-xs text-app-muted">
+                Last 30 days · UTC
               </p>
             </div>
 
             {!hasActivity ? (
               <p className="mt-4 text-sm text-app-muted">
-                No applications were added during this 30-day period.
+                No activity in the last 30 days.
               </p>
             ) : (
               <div className="mt-4 h-64 w-full min-w-0 text-app-muted">
@@ -303,7 +358,7 @@ function DashboardPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <section
-              className="rounded-xl border border-app-border bg-app-surface p-5"
+              className="glass-panel rounded-xl border border-app-border p-5"
               aria-labelledby="upcoming-title"
             >
               <div className="flex items-baseline justify-between gap-3">
@@ -320,7 +375,7 @@ function DashboardPage() {
 
               {upcomingItems.length === 0 ? (
                 <p className="mt-4 text-sm text-app-muted">
-                  No upcoming interviews or follow-ups. Add dates to an application to see them here.
+                  No upcoming dates.
                 </p>
               ) : (
                 <ul className="mt-3 divide-y divide-app-border">
@@ -352,7 +407,7 @@ function DashboardPage() {
             </section>
 
             <section
-              className="rounded-xl border border-app-border bg-app-surface p-5"
+              className="glass-panel rounded-xl border border-app-border p-5"
               aria-labelledby="recent-applications-title"
             >
               <div className="flex items-baseline justify-between gap-3">
@@ -374,7 +429,7 @@ function DashboardPage() {
 
               {recentApplications.length === 0 ? (
                 <p className="mt-4 text-sm text-app-muted">
-                  No applications to show yet.
+                  No recent applications.
                 </p>
               ) : (
                 <ul className="mt-3 divide-y divide-app-border">

@@ -72,7 +72,7 @@ function GoogleSignInButton() {
             : "outline",
         size: "large",
         text: "continue_with",
-        shape: "pill",
+        shape: "rectangular",
         logo_alignment: "left",
         width: Math.max(buttonWidth, 200),
       });
@@ -109,36 +109,29 @@ function GoogleSignInButton() {
   }, [dispatch, navigate]);
 
   return (
-    <div className="mt-7 space-y-4">
-      <div className="flex items-center gap-4" aria-hidden="true">
-        <span className="h-px flex-1 bg-app-muted/25" />
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-app-muted">
-          or continue with
-        </span>
-        <span className="h-px flex-1 bg-app-muted/25" />
+    <div className="mt-5 space-y-3">
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-app-border" />
+        <span className="text-xs text-app-muted">or</span>
+        <span className="h-px flex-1 bg-app-border" />
       </div>
 
-      <div className="rounded-2xl border border-app-muted/25 bg-app-surface/60 p-3 shadow-sm transition-colors duration-200 hover:border-lime-green/40 sm:p-4">
-        <p className="mb-3 text-center text-sm text-app-muted">
-          Quick, secure sign-in with your Google account
-        </p>
-        <div
-          ref={buttonContainerRef}
-          className={`flex min-h-11 justify-center transition-opacity ${
-            isSigningIn ? "pointer-events-none opacity-60" : ""
-          }`}
-          aria-busy={isSigningIn}
-        />
-      </div>
+      <div
+        ref={buttonContainerRef}
+        className={`flex min-h-10 justify-center transition-opacity ${
+          isSigningIn ? "pointer-events-none opacity-60" : ""
+        }`}
+        aria-busy={isSigningIn}
+      />
 
       {isSigningIn && (
-        <p className="text-center text-sm text-app-muted" role="status">
+        <p className="text-center text-xs text-app-muted" role="status">
           Signing in with Google…
         </p>
       )}
 
       {error && (
-        <p className="text-sm text-red-700 dark:text-red-300" role="alert">
+        <p className="text-xs text-red-600 dark:text-red-400" role="alert">
           {error}
         </p>
       )}

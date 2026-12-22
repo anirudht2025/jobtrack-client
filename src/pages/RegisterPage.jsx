@@ -50,114 +50,116 @@ function RegisterPage() {
 
   return (
     <section
-      className="my-auto w-full max-w-xl py-20"
+      className="mx-auto my-auto w-full max-w-md"
       aria-labelledby="register-title"
     >
-      <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-        Get started
-      </p>
+      <div className="rounded-xl border border-app-border bg-app-surface p-6 shadow-xs sm:p-8">
+        <h1
+          id="register-title"
+          className="text-xl font-semibold tracking-tight sm:text-2xl"
+        >
+          Create your account
+        </h1>
 
-      <h1
-        id="register-title"
-        className="text-4xl font-semibold tracking-tight sm:text-5xl"
-      >
-        Create your account
-      </h1>
+        <p className="mt-1.5 text-sm text-app-muted">
+          Start organizing your job search in one place.
+        </p>
 
-      <p className="mt-4 leading-7 text-app-muted">
-        Create an account to organize your job search.
-      </p>
-
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <div>
-          <label
-            htmlFor="register-email"
-            className="mb-2 block text-sm font-medium"
-          >
-            Email address
-          </label>
-          <input
-            id="register-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            disabled={isSubmitting}
-            className="w-full rounded-xl border border-app-muted/30 bg-app-surface px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-password"
-            className="mb-2 block text-sm font-medium"
-          >
-            Password
-          </label>
-
-          <div className="relative">
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label
+              htmlFor="register-email"
+              className="mb-1.5 block text-sm font-medium"
+            >
+              Email address
+            </label>
             <input
-              id="register-password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              minLength={8}
+              id="register-email"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-app-muted/30 bg-app-surface py-3 pl-4 pr-12 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60"
+              className="h-10 w-full rounded-lg border border-app-border bg-app-background px-3 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60"
             />
-
-            <button
-              type="button"
-              onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-              disabled={isSubmitting}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60"
-            >
-              {showPassword ? (
-                <EyeOff size={20} aria-hidden="true" />
-              ) : (
-                <Eye size={20} aria-hidden="true" />
-              )}
-            </button>
           </div>
-        </div>
 
-        {feedback && (
-          <p
-            role={feedback.type === "error" ? "alert" : "status"}
-            aria-live="polite"
-            className={
-              feedback.type === "error"
-                ? "text-sm text-red-700 dark:text-red-300"
-                : "text-sm text-app-muted"
-            }
+          <div>
+            <label
+              htmlFor="register-password"
+              className="mb-1.5 block text-sm font-medium"
+            >
+              Password
+            </label>
+
+            <div className="relative">
+              <input
+                id="register-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                required
+                disabled={isSubmitting}
+                className="h-10 w-full rounded-lg border border-app-border bg-app-background pl-3 pr-10 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                disabled={isSubmitting}
+                className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-app-muted hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60"
+              >
+                {showPassword ? (
+                  <EyeOff size={16} aria-hidden="true" />
+                ) : (
+                  <Eye size={16} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            <p className="mt-1.5 text-xs text-app-muted">
+              At least 8 characters.
+            </p>
+          </div>
+
+          {feedback && (
+            <p
+              role={feedback.type === "error" ? "alert" : "status"}
+              aria-live="polite"
+              className={
+                feedback.type === "error"
+                  ? "text-sm text-red-600 dark:text-red-400"
+                  : "text-sm text-app-muted"
+              }
+            >
+              {feedback.message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-10 w-full cursor-pointer rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-wait disabled:opacity-60"
           >
-            {feedback.message}
-          </p>
-        )}
+            {isSubmitting ? "Creating account…" : "Create account"}
+          </button>
+        </form>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-wait disabled:opacity-60"
-        >
-          {isSubmitting ? "Creating account…" : "Create account"}
-        </button>
-      </form>
+        <GoogleSignInButton />
 
-      <GoogleSignInButton />
-
-      <p className="mt-8 text-sm text-app-muted">
-        Already have an account?{" "}
-        <Link
-          to="/login"
-          className="font-semibold text-app-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
-        >
-          Log in
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-app-muted">
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="font-medium text-app-text underline underline-offset-4 hover:text-app-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+          >
+            Log in
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }

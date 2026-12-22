@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router";
+import { Plus } from "lucide-react";
 import api from "../api/axiosInstance";
 import { formatInTimeZone } from "date-fns-tz";
 import {
@@ -13,11 +14,27 @@ import {
   YAxis,
 } from "recharts";
 
+const STATUS_BADGE_STYLES = {
+  Saved:
+    "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700",
+  Applied:
+    "bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800/60",
+  Screening:
+    "bg-violet-50 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-800/60",
+  Interview:
+    "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60",
+  Offer:
+    "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60",
+  Rejected:
+    "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60",
+  Withdrawn:
+    "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-400 dark:ring-zinc-700",
+};
+
 function formatDate(value) {
   if (!value) return "";
 
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "";
 
   return new Intl.DateTimeFormat(undefined, {
@@ -104,48 +121,41 @@ function DashboardPage() {
   const hasActivity = activityTrend.some((day) => day.count > 0);
 
   return (
-    <section className="my-auto w-full py-16" aria-labelledby="dashboard-title">
-      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-app-muted/20 pb-8">
+    <section className="w-full" aria-labelledby="dashboard-title">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
         <div>
-          <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-            Your job search
-          </p>
           <h1
             id="dashboard-title"
-            className="text-5xl font-semibold tracking-tight sm:text-6xl"
+            className="text-2xl font-semibold tracking-tight"
           >
-            Dashboard
+            {user?.name ? `Welcome back, ${user.name}` : "Dashboard"}
           </h1>
-          {user?.name && (
-            <p className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Hi, {user.name}
-            </p>
-          )}
-          <p className="mt-4 leading-7 text-app-muted">
-            A clear view of your application progress.
+          <p className="mt-1 text-sm text-app-muted">
+            Overview of your active applications, upcoming dates, and recent activity.
           </p>
         </div>
 
         <Link
-          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-app-accent px-3.5 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
           to="/applications/new"
         >
-          Add an application
+          <Plus size={15} aria-hidden="true" />
+          Add application
         </Link>
       </header>
 
       {isLoading && (
-        <p className="mt-8 text-app-muted" role="status" aria-live="polite">
+        <p className="mt-6 text-sm text-app-muted" role="status" aria-live="polite">
           Loading your dashboard…
         </p>
       )}
 
       {!isLoading && error && (
-        <div className="mt-8" role="alert">
-          <p className="text-app-muted">{error}</p>
+        <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-5" role="alert">
+          <p className="text-sm text-app-muted">{error}</p>
           {error === "Please log in to view your dashboard." && (
             <Link
-              className="mt-3 inline-block font-semibold text-app-text underline underline-offset-4"
+              className="mt-3 inline-block text-sm font-medium text-app-text underline underline-offset-4"
               to="/login"
             >
               Go to log in
@@ -155,61 +165,63 @@ function DashboardPage() {
       )}
 
       {!isLoading && !error && summary && (
-        <>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.2fr)]">
+        <div className="mt-6 space-y-6">
+          <div className="grid gap-6 lg:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)]">
             <section
-              className="rounded-2xl border border-app-muted/20 bg-app-surface p-6 sm:p-8"
+              className="flex flex-col justify-between rounded-xl border border-app-border bg-app-surface p-5"
               aria-labelledby="total-applications-title"
             >
-              <h2
-                id="total-applications-title"
-                className="text-base font-medium text-app-muted"
-              >
-                Total applications
-              </h2>
-              <p className="mt-4 text-5xl font-semibold tracking-tight tabular-nums">
-                {summary.totalApplications}
-              </p>
+              <div>
+                <h2
+                  id="total-applications-title"
+                  className="text-sm font-medium text-app-muted"
+                >
+                  Total applications
+                </h2>
+                <p className="mt-3 font-mono text-4xl font-semibold tracking-tight tabular-nums">
+                  {summary.totalApplications}
+                </p>
+              </div>
               <Link
-                className="mt-6 inline-block text-sm font-semibold text-app-text underline underline-offset-4 hover:text-lime-green"
+                className="mt-6 inline-block w-fit text-sm font-medium text-app-text underline decoration-app-border underline-offset-4 hover:text-app-brand"
                 to="/applications"
               >
-                View applications
+                View all applications
               </Link>
             </section>
 
-            <section aria-labelledby="status-breakdown-title">
-              <div className="flex items-baseline justify-between gap-4 border-b border-app-muted/20 pb-4">
-                <h2
-                  id="status-breakdown-title"
-                  className="text-2xl font-semibold"
-                >
-                  Applications by status
-                </h2>
-              </div>
+            <section
+              className="rounded-xl border border-app-border bg-app-surface p-5"
+              aria-labelledby="status-breakdown-title"
+            >
+              <h2
+                id="status-breakdown-title"
+                className="text-sm font-medium text-app-muted"
+              >
+                Applications by status
+              </h2>
 
               {summary.totalApplications === 0 ? (
-                <div className="py-6">
-                  <p className="text-app-muted">
-                    Your status breakdown will appear after you add an
-                    application.
+                <div className="mt-4">
+                  <p className="text-sm text-app-muted">
+                    Your status breakdown will appear after you add an application.
                   </p>
                   <Link
-                    className="mt-4 inline-block font-semibold text-app-text underline underline-offset-4"
+                    className="mt-3 inline-block text-sm font-medium text-app-text underline underline-offset-4"
                     to="/applications/new"
                   >
                     Add your first application
                   </Link>
                 </div>
               ) : (
-                <ul className="mt-2 divide-y divide-app-muted/15">
+                <ul className="mt-3 divide-y divide-app-border">
                   {summary.statusDistribution.map((item) => (
                     <li
-                      className="flex items-center justify-between gap-4 py-4"
+                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
                       key={item.status}
                     >
-                      <span>{item.status}</span>
-                      <span className="font-semibold tabular-nums">
+                      <span className="text-app-text">{item.status}</span>
+                      <span className="font-mono font-medium tabular-nums text-app-text">
                         {item.count}
                       </span>
                     </li>
@@ -220,71 +232,32 @@ function DashboardPage() {
           </div>
 
           <section
-            className="mt-10 border-t border-app-muted/20 pt-8"
-            aria-labelledby="upcoming-title"
-          >
-            <h2 id="upcoming-title" className="text-2xl font-semibold">
-              Upcoming interviews and follow-ups
-            </h2>
-
-            {upcomingItems.length === 0 ? (
-              <p className="mt-4 text-app-muted">
-                No upcoming interviews or follow-ups. Add dates to an application
-                to see them here.
-              </p>
-            ) : (
-              <ul className="mt-2 divide-y divide-app-muted/15">
-                {upcomingItems.map((item) => (
-                  <li
-                    className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
-                    key={item.id}
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {item.type}: {item.company}
-                      </p>
-                      <p className="mt-1 text-sm text-app-muted">{item.title}</p>
-                    </div>
-                    <p className="text-sm text-app-muted sm:text-right">
-                      {item.type === "Interview"
-                        ? formatInterviewDate({
-                            interviewAt: item.date,
-                            interviewTimeZone: item.timeZone,
-                          })
-                        : formatFollowUpDate(item.date)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section
-            className="mt-10 border-t border-app-muted/20 pt-8"
+            className="rounded-xl border border-app-border bg-app-surface p-5"
             aria-labelledby="activity-trend-title"
           >
-            <h2 id="activity-trend-title" className="text-2xl font-semibold">
-              Application activity
-            </h2>
-            <p className="mt-2 text-sm text-app-muted">
-              Applications added per day · last 30 days · UTC
-            </p>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="activity-trend-title" className="text-base font-semibold">
+                Application activity
+              </h2>
+              <p className="text-xs text-app-muted">
+                Applications added per day · last 30 days · UTC
+              </p>
+            </div>
 
             {!hasActivity ? (
-              <p className="mt-6 text-app-muted">
+              <p className="mt-4 text-sm text-app-muted">
                 No applications were added during this 30-day period.
               </p>
             ) : (
-              <div className="mt-5 h-72 w-full min-w-0 text-app-muted">
+              <div className="mt-4 h-64 w-full min-w-0 text-app-muted">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart
                     data={activityTrend}
                     accessibilityLayer
-                    margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
+                    margin={{ top: 10, right: 10, bottom: 4, left: 0 }}
                   >
                     <CartesianGrid
-                      stroke="currentColor"
-                      strokeOpacity={0.18}
+                      stroke="var(--app-border)"
                       vertical={false}
                     />
                     <XAxis
@@ -301,25 +274,26 @@ function DashboardPage() {
                       tick={{ fill: "currentColor", fontSize: 12 }}
                       tickLine={false}
                       axisLine={false}
-                      width={36}
+                      width={32}
                     />
                     <Tooltip
                       labelFormatter={formatActivityTooltip}
                       formatter={(value) => [value, "Applications"]}
                       contentStyle={{
-                        backgroundColor: "var(--color-app-surface)",
-                        borderColor: "var(--color-app-muted)",
-                        borderRadius: "0.75rem",
-                        color: "var(--color-app-text)",
+                        backgroundColor: "var(--app-surface)",
+                        borderColor: "var(--app-border)",
+                        borderRadius: "0.5rem",
+                        color: "var(--app-text)",
+                        fontSize: "0.8125rem",
                       }}
                     />
                     <Line
                       type="monotone"
                       dataKey="count"
-                      stroke="var(--color-lime-green)"
-                      strokeWidth={3}
+                      stroke="var(--app-brand)"
+                      strokeWidth={2.25}
                       dot={false}
-                      activeDot={{ r: 5 }}
+                      activeDot={{ r: 4, fill: "var(--app-brand)" }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -327,69 +301,127 @@ function DashboardPage() {
             )}
           </section>
 
-          <section
-            className="mt-10 border-t border-app-muted/20 pt-8"
-            aria-labelledby="recent-applications-title"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2
-                id="recent-applications-title"
-                className="text-2xl font-semibold"
-              >
-                Recent applications
-              </h2>
-              {recentApplications.length > 0 && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section
+              className="rounded-xl border border-app-border bg-app-surface p-5"
+              aria-labelledby="upcoming-title"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="upcoming-title" className="text-base font-semibold">
+                  Upcoming dates
+                </h2>
                 <Link
-                  className="text-sm font-medium text-app-text underline underline-offset-4 hover:text-lime-green"
-                  to="/applications"
+                  className="text-xs font-medium text-app-muted underline decoration-app-border underline-offset-4 hover:text-app-text"
+                  to="/calendar"
                 >
-                  View all
+                  Open calendar
                 </Link>
-              )}
-            </div>
+              </div>
 
-            {recentApplications.length === 0 ? (
-              <p className="py-6 text-app-muted">
-                No applications to show yet.
-              </p>
-            ) : (
-              <ul className="mt-2 divide-y divide-app-muted/15">
-                {recentApplications.map((application) => (
-                  <li
-                    className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between"
-                    key={application.id}
-                  >
-                    <div className="min-w-0">
-                      <h3 className="font-semibold">{application.company}</h3>
-                      <p className="mt-1 text-sm text-app-muted">
-                        {application.title}
+              {upcomingItems.length === 0 ? (
+                <p className="mt-4 text-sm text-app-muted">
+                  No upcoming interviews or follow-ups. Add dates to an application to see them here.
+                </p>
+              ) : (
+                <ul className="mt-3 divide-y divide-app-border">
+                  {upcomingItems.map((item) => (
+                    <li
+                      className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+                      key={item.id}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {item.type}: {item.company}
+                        </p>
+                        <p className="truncate text-xs text-app-muted">
+                          {item.title}
+                        </p>
+                      </div>
+                      <p className="shrink-0 font-mono text-xs text-app-muted sm:text-right">
+                        {item.type === "Interview"
+                          ? formatInterviewDate({
+                              interviewAt: item.date,
+                              interviewTimeZone: item.timeZone,
+                            })
+                          : formatFollowUpDate(item.date)}
                       </p>
-                      {application.interviewAt && (
-                        <p className="mt-2 text-sm text-app-muted">
-                          Interview: {formatInterviewDate(application)}
-                        </p>
-                      )}
-                      {application.followUpDate && (
-                        <p className="mt-1 text-sm text-app-muted">
-                          Follow-up: {formatFollowUpDate(application.followUpDate)}
-                        </p>
-                      )}
-                    </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-app-muted sm:justify-end">
-                      <span>{application.status}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{application.platform}</span>
-                      <time dateTime={application.createdAt}>
-                        {formatDate(application.createdAt)}
-                      </time>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
+            <section
+              className="rounded-xl border border-app-border bg-app-surface p-5"
+              aria-labelledby="recent-applications-title"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h2
+                  id="recent-applications-title"
+                  className="text-base font-semibold"
+                >
+                  Recent applications
+                </h2>
+                {recentApplications.length > 0 && (
+                  <Link
+                    className="text-xs font-medium text-app-muted underline decoration-app-border underline-offset-4 hover:text-app-text"
+                    to="/applications"
+                  >
+                    View all
+                  </Link>
+                )}
+              </div>
+
+              {recentApplications.length === 0 ? (
+                <p className="mt-4 text-sm text-app-muted">
+                  No applications to show yet.
+                </p>
+              ) : (
+                <ul className="mt-3 divide-y divide-app-border">
+                  {recentApplications.map((application) => (
+                    <li
+                      className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                      key={application.id}
+                    >
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-medium">
+                          {application.company}
+                        </h3>
+                        <p className="truncate text-xs text-app-muted">
+                          {application.title}
+                        </p>
+                        {application.interviewAt && (
+                          <p className="mt-1 text-xs text-app-muted">
+                            Interview: {formatInterviewDate(application)}
+                          </p>
+                        )}
+                        {application.followUpDate && (
+                          <p className="mt-0.5 text-xs text-app-muted">
+                            Follow-up: {formatFollowUpDate(application.followUpDate)}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-app-muted sm:justify-end">
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-medium ${
+                            STATUS_BADGE_STYLES[application.status] ??
+                            "bg-app-surface-subtle text-app-text ring-1 ring-app-border"
+                          }`}
+                        >
+                          {application.status}
+                        </span>
+                        <time className="font-mono" dateTime={application.createdAt}>
+                          {formatDate(application.createdAt)}
+                        </time>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
       )}
     </section>
   );

@@ -1,34 +1,56 @@
 @import "tailwindcss";
 
-@theme {
-  --color-midnight-black: #0B0D0B;
-  --color-pure-white: #FFFFFF;
-  --color-lime-green: #B7F34A;
-  --color-charcoal: #191D19;
-  --color-soft-white: #F4F6F0;
-}
-
 :root {
   color-scheme: light;
-  --app-background: #F4F6F0;
+  --app-background: #FAFAFA;
   --app-surface: #FFFFFF;
-  --app-text: #0B0D0B;
-  --app-muted: #191D19;
+  --app-surface-subtle: #F4F4F5;
+  --app-border: #E4E4E7;
+  --app-text: #09090B;
+  --app-muted: #71717A;
+  --app-accent: #18181B;
+  --app-accent-fg: #FAFAFA;
+  --app-brand: #0D9488;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app-background: #0B0D0B;
-  --app-surface: #191D19;
-  --app-text: #FFFFFF;
-  --app-muted: #F4F6F0;
+  --app-background: #09090B;
+  --app-surface: #111114;
+  --app-surface-subtle: #18181B;
+  --app-border: #27272A;
+  --app-text: #FAFAFA;
+  --app-muted: #A1A1AA;
+  --app-accent: #FAFAFA;
+  --app-accent-fg: #09090B;
+  --app-brand: #2DD4BF;
 }
 
 @theme inline {
   --color-app-background: var(--app-background);
   --color-app-surface: var(--app-surface);
+  --color-app-surface-subtle: var(--app-surface-subtle);
+  --color-app-border: var(--app-border);
   --color-app-text: var(--app-text);
   --color-app-muted: var(--app-muted);
+  --color-app-accent: var(--app-accent);
+  --color-app-accent-fg: var(--app-accent-fg);
+  --color-app-brand: var(--app-brand);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--app-background);
+    color: var(--app-text);
+  }
 }
 
 .calendar-day-grid > * {

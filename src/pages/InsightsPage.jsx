@@ -13,19 +13,23 @@ import api from "../api/axiosInstance";
 
 function MetricCard({ icon: Icon, label, value, detail, accent = false }) {
   return (
-    <article className="rounded-2xl border border-app-muted/20 bg-app-surface p-5 sm:p-6">
+    <article className="rounded-xl border border-app-border bg-app-surface p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-app-muted">{label}</p>
+        <p className="text-xs font-medium text-app-muted">{label}</p>
         <span
-          className={`flex size-10 items-center justify-center rounded-xl ${
-            accent ? "bg-lime-green text-midnight-black" : "bg-app-background text-app-muted"
+          className={`flex size-8 items-center justify-center rounded-lg ${
+            accent
+              ? "bg-app-accent text-app-accent-fg"
+              : "bg-app-surface-subtle text-app-muted"
           }`}
         >
-          <Icon size={19} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-5 text-4xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-2 text-sm text-app-muted">{detail}</p>
+      <p className="mt-3 font-mono text-3xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </p>
+      <p className="mt-1.5 text-xs text-app-muted">{detail}</p>
     </article>
   );
 }
@@ -158,6 +162,7 @@ function InsightsPage() {
     interviewCount: 0,
     offerCount: 0,
   };
+
   const responseRate = insights.submittedCount
     ? Math.round((insights.responseCount / insights.submittedCount) * 100)
     : 0;
@@ -173,40 +178,35 @@ function InsightsPage() {
   ];
 
   return (
-    <section className="my-auto w-full py-12 sm:py-16" aria-labelledby="insights-title">
-      <header className="border-b border-app-muted/20 pb-8">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-          Your search, at a glance
-        </p>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h1 id="insights-title" className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Insights
-            </h1>
-            <p className="mt-4 max-w-2xl leading-7 text-app-muted">
-              See how your applications are moving through the hiring process and choose a useful next step.
-            </p>
-          </div>
-          <Link
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-green px-5 py-3 text-sm font-semibold text-midnight-black transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
-            to="/applications"
-          >
-            View applications <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+    <section className="w-full" aria-labelledby="insights-title">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
+        <div>
+          <h1 id="insights-title" className="text-2xl font-semibold tracking-tight">
+            Insights
+          </h1>
+          <p className="mt-1 text-sm text-app-muted">
+            See how your applications are moving through the hiring process.
+          </p>
         </div>
+        <Link
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-3.5 text-sm font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+          to="/applications"
+        >
+          View applications <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </header>
 
       {isLoading && (
-        <p className="mt-8 text-app-muted" role="status" aria-live="polite">
+        <p className="mt-6 text-sm text-app-muted" role="status" aria-live="polite">
           Building your insights…
         </p>
       )}
 
       {!isLoading && error && (
-        <div className="mt-8" role="alert">
-          <p className="text-app-muted">{error}</p>
+        <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-5" role="alert">
+          <p className="text-sm text-app-muted">{error}</p>
           {error === "Please log in to view your insights." && (
-            <Link className="mt-3 inline-block font-semibold underline underline-offset-4" to="/login">
+            <Link className="mt-3 inline-block text-sm font-medium underline underline-offset-4" to="/login">
               Go to log in
             </Link>
           )}
@@ -215,73 +215,73 @@ function InsightsPage() {
 
       {!isLoading && !error && summary && (
         <>
-          <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Job search metrics">
+          <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Job search metrics">
             <MetricCard icon={BriefcaseBusiness} label="Applications submitted" value={insights.submittedCount} detail="Roles moved beyond Saved" accent />
-            <MetricCard icon={MessageCircle} label="Response rate" value={`${responseRate}%`} detail={`${insights.responseCount} of ${insights.submittedCount} submitted applications`} />
-            <MetricCard icon={Target} label="Interview rate" value={`${interviewRate}%`} detail={`${insights.interviewCount} applications reached interview stage`} />
-            <MetricCard icon={Trophy} label="Offers received" value={insights.offerCount} detail="Applications that reached Offer" />
+            <MetricCard icon={MessageCircle} label="Response rate" value={`${responseRate}%`} detail={`${insights.responseCount} of ${insights.submittedCount} submitted`} />
+            <MetricCard icon={Target} label="Interview rate" value={`${interviewRate}%`} detail={`${insights.interviewCount} reached interview`} />
+            <MetricCard icon={Trophy} label="Offers received" value={insights.offerCount} detail="Applications at Offer" />
           </section>
 
-          <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
-            <section className="rounded-2xl border border-app-muted/20 bg-app-surface p-5 sm:p-7" aria-labelledby="funnel-title">
+          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+            <section className="rounded-xl border border-app-border bg-app-surface p-5" aria-labelledby="funnel-title">
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-app-background text-lime-green">
-                  <TrendingUp size={20} aria-hidden="true" />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-brand">
+                  <TrendingUp size={16} aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="funnel-title" className="text-xl font-semibold">Application funnel</h2>
-                  <p className="mt-1 text-sm text-app-muted">Each application is counted once at every stage it has reached.</p>
+                  <h2 id="funnel-title" className="text-base font-semibold">Application funnel</h2>
+                  <p className="mt-0.5 text-xs text-app-muted">Each application is counted once at every stage it has reached.</p>
                 </div>
               </div>
 
               {insights.submittedCount === 0 ? (
-                <div className="mt-7 rounded-xl border border-dashed border-app-muted/30 p-5">
-                  <p className="font-medium">Your funnel will appear after you submit an application.</p>
-                  <Link className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-lime-green" to="/applications/new">
-                    Add an application <ArrowRight size={15} aria-hidden="true" />
+                <div className="mt-6 rounded-lg border border-dashed border-app-border p-5">
+                  <p className="text-sm font-medium">Your funnel will appear after you submit an application.</p>
+                  <Link className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-app-brand hover:underline" to="/applications/new">
+                    Add an application <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
               ) : (
-                <ol className="mt-7 space-y-5">
+                <ol className="mt-6 space-y-4">
                   {funnelStages.map((stage) => {
                     const percent = Math.round((stage.count / insights.submittedCount) * 100);
 
                     return (
                       <li key={stage.label}>
-                        <div className="mb-2 flex items-baseline justify-between gap-4">
+                        <div className="mb-1.5 flex items-baseline justify-between gap-4">
                           <span className="text-sm font-medium">{stage.label}</span>
-                          <span className="text-sm tabular-nums text-app-muted">{stage.count} · {percent}%</span>
+                          <span className="font-mono text-xs tabular-nums text-app-muted">{stage.count} · {percent}%</span>
                         </div>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-app-background" role="progressbar" aria-label={`${stage.label} rate`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
-                          <div className="h-full rounded-full bg-lime-green transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+                        <div className="h-2 overflow-hidden rounded-full bg-app-surface-subtle" role="progressbar" aria-label={`${stage.label} rate`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
+                          <div className="h-full rounded-full bg-app-brand transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
                         </div>
                       </li>
                     );
                   })}
                 </ol>
               )}
-              <p className="mt-6 text-xs leading-5 text-app-muted">
-                Response includes Screening, Interview, Offer, or Rejected. Rates use applications that moved beyond Saved as the denominator.
+              <p className="mt-5 text-xs leading-5 text-app-muted">
+                Response includes Screening, Interview, Offer, or Rejected. Rates use applications beyond Saved as the denominator.
               </p>
             </section>
 
-            <section className="rounded-2xl border border-app-muted/20 bg-app-surface p-5 sm:p-7" aria-labelledby="suggestions-title">
+            <section className="rounded-xl border border-app-border bg-app-surface p-5" aria-labelledby="suggestions-title">
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime-green/15 text-lime-green">
-                  <Lightbulb size={20} aria-hidden="true" />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-brand">
+                  <Lightbulb size={16} aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="suggestions-title" className="text-xl font-semibold">Ideas for your next step</h2>
-                  <p className="mt-1 text-sm text-app-muted">Suggestions based on your application progress.</p>
+                  <h2 id="suggestions-title" className="text-base font-semibold">Next steps</h2>
+                  <p className="mt-0.5 text-xs text-app-muted">Suggestions based on your progress.</p>
                 </div>
               </div>
-              <ul className="mt-5 space-y-4">
+              <ul className="mt-5 divide-y divide-app-border">
                 {suggestions.map((suggestion) => (
-                  <li className="border-t border-app-muted/15 pt-4 first:border-0 first:pt-0" key={suggestion.title}>
-                    <h3 className="font-semibold">{suggestion.title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-app-muted">{suggestion.description}</p>
-                    <Link className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-app-text underline underline-offset-4 hover:text-lime-green" to={suggestion.to}>
-                      {suggestion.action} <ArrowRight size={14} aria-hidden="true" />
+                  <li className="py-3.5 first:pt-0 last:pb-0" key={suggestion.title}>
+                    <h3 className="text-sm font-medium">{suggestion.title}</h3>
+                    <p className="mt-1 text-xs leading-5 text-app-muted">{suggestion.description}</p>
+                    <Link className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-app-text underline decoration-app-border underline-offset-4 hover:text-app-brand" to={suggestion.to}>
+                      {suggestion.action} <ArrowRight size={12} aria-hidden="true" />
                     </Link>
                   </li>
                 ))}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { ChevronDown, ExternalLink, FileText, Search, Trash2 } from "lucide-react";
+import { ChevronDown, ExternalLink, FileText, Plus, Search, Trash2 } from "lucide-react";
 import api from "../api/axiosInstance";
 import { formatInTimeZone } from "date-fns-tz";
 
@@ -35,24 +35,24 @@ const JOB_PLATFORMS = [
 
 const STATUS_STYLES = {
   Saved:
-    "border border-lime-green bg-lime-green text-midnight-black dark:border-lime-green dark:bg-lime-green dark:text-midnight-black",
+    "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700",
   Applied:
-    "border border-sky-200 bg-sky-100 text-sky-900 dark:border-sky-700 dark:bg-sky-900 dark:text-sky-100",
+    "bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800/60",
   Screening:
-    "border border-violet-200 bg-violet-100 text-violet-900 dark:border-violet-700 dark:bg-violet-900 dark:text-violet-100",
+    "bg-violet-50 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-800/60",
   Interview:
-    "border border-amber-200 bg-amber-100 text-amber-950 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100",
+    "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60",
   Offer:
-    "border border-emerald-200 bg-emerald-100 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-900 dark:text-emerald-100",
+    "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60",
   Rejected:
-    "border border-rose-200 bg-rose-100 text-rose-900 dark:border-rose-700 dark:bg-rose-900 dark:text-rose-100",
+    "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60",
   Withdrawn:
-    "border border-zinc-300 bg-zinc-200 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100",
+    "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-400 dark:ring-zinc-700",
 };
 
 const controlClass =
-  "w-full rounded-xl border border-app-muted/30 bg-app-surface px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green";
-const selectClass = `${controlClass} appearance-none pr-10`;
+  "h-9 w-full rounded-lg border border-app-border bg-app-background px-3 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand";
+const selectClass = `${controlClass} appearance-none pr-8`;
 
 function formatInterviewDate(application) {
   if (!application.interviewAt || !application.interviewTimeZone) return "";
@@ -221,70 +221,68 @@ function ApplicationsPage() {
   );
 
   return (
-    <section
-      className="my-auto w-full py-16"
-      aria-labelledby="applications-title"
-    >
-      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-app-muted/20 pb-8">
+    <section className="w-full" aria-labelledby="applications-title">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
         <div>
-          <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-            Your job search
-          </p>
           <h1
             id="applications-title"
-            className="text-4xl font-semibold tracking-tight sm:text-5xl"
+            className="text-2xl font-semibold tracking-tight"
           >
             Applications
           </h1>
+          <p className="mt-1 text-sm text-app-muted">
+            Search, filter, and update your active job pipeline.
+          </p>
         </div>
 
         <Link
           to="/applications/new"
-          className="inline-flex cursor-pointer items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-app-accent px-3.5 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
         >
-          Add an application
+          <Plus size={15} aria-hidden="true" />
+          Add application
         </Link>
       </header>
 
-      <form className="mt-8" onSubmit={handleFilterSubmit}>
-        <label className="mb-2 block text-sm font-medium" htmlFor="search">
-          Search applications
-        </label>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
+      <form
+        className="mt-6 rounded-xl border border-app-border bg-app-surface p-4"
+        onSubmit={handleFilterSubmit}
+      >
+        <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative min-w-0 flex-1">
+            <label className="sr-only" htmlFor="search">
+              Search applications
+            </label>
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-app-muted"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-app-muted"
               aria-hidden="true"
             />
             <input
-              className={`${controlClass} pl-12`}
+              className={`${controlClass} pl-9`}
               id="search"
               name="search"
               type="search"
-              placeholder="Company, job title, or location"
+              placeholder="Search by company, job title, or location…"
               value={formFilters.search}
               onChange={handleFilterChange}
             />
           </div>
 
           <button
-            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
             type="submit"
           >
             Search
           </button>
         </div>
 
-        <fieldset className="mt-7 border-t border-app-muted/20 pt-6">
-          <legend className="px-1 text-sm font-medium text-app-muted">
-            Filter and sort
-          </legend>
+        <fieldset className="mt-4 border-t border-app-border pt-4">
+          <legend className="sr-only">Filter and sort</legend>
 
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label
-                className="mb-2 block text-sm font-medium"
+                className="mb-1 block text-xs font-medium text-app-muted"
                 htmlFor="status"
               >
                 Status
@@ -304,13 +302,13 @@ function ApplicationsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-app-muted" aria-hidden="true" />
               </div>
             </div>
 
             <div>
               <label
-                className="mb-2 block text-sm font-medium"
+                className="mb-1 block text-xs font-medium text-app-muted"
                 htmlFor="platform"
               >
                 Platform
@@ -330,13 +328,13 @@ function ApplicationsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-app-muted" aria-hidden="true" />
               </div>
             </div>
 
             <div>
               <label
-                className="mb-2 block text-sm font-medium"
+                className="mb-1 block text-xs font-medium text-app-muted"
                 htmlFor="sortBy"
               >
                 Sort by
@@ -357,13 +355,13 @@ function ApplicationsPage() {
                   <option value="savedDate">Date saved</option>
                   <option value="appliedDate">Date applied</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-app-muted" aria-hidden="true" />
               </div>
             </div>
 
             <div>
               <label
-                className="mb-2 block text-sm font-medium"
+                className="mb-1 block text-xs font-medium text-app-muted"
                 htmlFor="sortOrder"
               >
                 Order
@@ -379,14 +377,14 @@ function ApplicationsPage() {
                   <option value="desc">Newest first</option>
                   <option value="asc">Oldest first</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-app-text" aria-hidden="true" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-app-muted" aria-hidden="true" />
               </div>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-3.5 flex flex-wrap items-center gap-4">
             <button
-              className="cursor-pointer text-sm font-semibold text-app-text underline underline-offset-4 hover:text-lime-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+              className="cursor-pointer rounded-lg border border-app-border bg-app-surface-subtle px-3 py-1.5 text-xs font-medium text-app-text transition-colors hover:bg-app-border/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
               type="submit"
             >
               Apply filters
@@ -394,7 +392,7 @@ function ApplicationsPage() {
 
             {hasActiveFilters && (
               <button
-                className="cursor-pointer text-sm font-medium text-app-muted underline underline-offset-4 hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                className="cursor-pointer text-xs font-medium text-app-muted underline underline-offset-4 hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                 type="button"
                 onClick={clearFilters}
               >
@@ -409,8 +407,8 @@ function ApplicationsPage() {
         <p
           className={
             deleteFeedback.type === "error"
-              ? "mt-5 text-sm text-red-700 dark:text-red-300"
-              : "mt-5 text-sm text-app-muted"
+              ? "mt-4 text-sm text-red-600 dark:text-red-400"
+              : "mt-4 text-sm text-app-muted"
           }
           role={deleteFeedback.type === "error" ? "alert" : "status"}
           aria-live="polite"
@@ -420,17 +418,17 @@ function ApplicationsPage() {
       )}
 
       {isLoading && (
-        <p className="mt-8 text-app-muted" role="status" aria-live="polite">
+        <p className="mt-6 text-sm text-app-muted" role="status" aria-live="polite">
           Loading applications…
         </p>
       )}
 
       {!isLoading && error && (
-        <div className="mt-8" role="alert">
-          <p className="text-app-muted">{error}</p>
+        <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-5" role="alert">
+          <p className="text-sm text-app-muted">{error}</p>
           {error === "Please log in to view your applications." && (
             <Link
-              className="mt-3 inline-block font-semibold text-app-text underline underline-offset-4"
+              className="mt-3 inline-block text-sm font-medium text-app-text underline underline-offset-4"
               to="/login"
             >
               Go to log in
@@ -440,20 +438,20 @@ function ApplicationsPage() {
       )}
 
       {!isLoading && !error && applications.length === 0 && (
-        <div className="mt-10 border-t border-app-muted/20 py-8">
-          <h2 className="text-xl font-semibold">
+        <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-8 text-center">
+          <h2 className="text-base font-semibold">
             {hasActiveFilters
-              ? "No applications match those filters."
-              : "No applications yet."}
+              ? "No applications match those filters"
+              : "No applications yet"}
           </h2>
-          <p className="mt-2 text-app-muted">
+          <p className="mt-1.5 text-sm text-app-muted">
             {hasActiveFilters
               ? "Try changing or clearing your filters."
-              : "Add a job application to start building your list."}
+              : "Add a job application to start tracking your search."}
           </p>
           {hasActiveFilters ? (
             <button
-              className="mt-4 cursor-pointer font-semibold text-app-text underline underline-offset-4"
+              className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-lg border border-app-border px-3.5 text-sm font-medium hover:bg-app-surface-subtle"
               type="button"
               onClick={clearFilters}
             >
@@ -461,7 +459,7 @@ function ApplicationsPage() {
             </button>
           ) : (
             <Link
-              className="mt-4 inline-block font-semibold text-app-text underline underline-offset-4"
+              className="mt-4 inline-flex h-9 items-center rounded-lg bg-app-accent px-3.5 text-sm font-medium text-app-accent-fg hover:opacity-90"
               to="/applications/new"
             >
               Add your first application
@@ -472,78 +470,87 @@ function ApplicationsPage() {
 
       {!isLoading && !error && applications.length > 0 && (
         <>
-          <div className="mt-9 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-lg font-semibold">
-              {pagination.total}{" "}
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-medium text-app-muted">
+              <span className="font-mono text-app-text">{pagination.total}</span>{" "}
               {pagination.total === 1 ? "application" : "applications"}
             </h2>
             {hasActiveFilters && (
-              <p className="text-sm text-app-muted">Showing filtered results</p>
+              <p className="text-xs text-app-muted">Filtered results</p>
             )}
           </div>
 
-          <ul className="mt-4">
+          <ul className="mt-3 divide-y divide-app-border overflow-hidden rounded-xl border border-app-border bg-app-surface">
             {applications.map((application) => (
-              <li
-                key={application.id}
-                className="border-t border-app-muted/20 py-6 last:border-b"
-              >
+              <li key={application.id} className="p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <h3 className="text-xl font-semibold">
-                      {application.company}
-                    </h3>
-                    <p className="mt-1 text-app-muted">{application.title}</p>
-                    {application.location && (
-                      <p className="mt-3 text-sm text-app-muted">
-                        {application.location}
-                      </p>
-                    )}
-                    {application.salary && (
-                      <p className="mt-2 text-sm text-app-muted">
-                        {application.salary}
-                      </p>
-                    )}
-                    {application.resumeUsed && (
-                      <p className="mt-3 inline-flex items-center gap-2 text-sm text-app-muted">
-                        <FileText size={15} aria-hidden="true" />
-                        Resume sent: {application.resumeUsed.roleTitle}
-                      </p>
-                    )}
-                    {application.interviewAt && (
-                      <p className="mt-3 text-sm text-app-muted">
-                        Interview: {formatInterviewDate(application)}
-                      </p>
-                    )}
-                    {application.followUpDate && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <p className="text-sm text-app-muted">
-                          Follow-up: {formatFollowUpDate(application.followUpDate)}
-                        </p>
-                        {getFollowUpStatus(application) && (
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              getFollowUpStatus(application) === "Overdue"
-                                ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
-                                : "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300"
-                            }`}
-                          >
-                            {getFollowUpStatus(application)}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-base font-semibold">
+                        {application.company}
+                      </h3>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                          STATUS_STYLES[application.status] ??
+                          "bg-app-surface-subtle text-app-text ring-1 ring-app-border"
+                        }`}
+                      >
+                        {application.status}
+                      </span>
+                      <span className="rounded-md bg-app-surface-subtle px-2 py-0.5 text-xs text-app-muted ring-1 ring-app-border">
+                        {application.platform}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 text-sm text-app-muted">
+                      {application.title}
+                      {application.location ? ` · ${application.location}` : ""}
+                      {application.salary ? ` · ${application.salary}` : ""}
+                    </p>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-app-muted">
+                      {application.resumeUsed && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <FileText size={13} aria-hidden="true" />
+                          Resume: {application.resumeUsed.roleTitle}
+                        </span>
+                      )}
+                      {application.interviewAt && (
+                        <span>
+                          Interview: {formatInterviewDate(application)}
+                        </span>
+                      )}
+                      {application.followUpDate && (
+                        <span className="inline-flex items-center gap-2">
+                          <span>
+                            Follow-up: {formatFollowUpDate(application.followUpDate)}
                           </span>
-                        )}
-                      </div>
-                    )}
-                    <details className="mt-4 max-w-sm">
-                      <summary className="w-fit cursor-pointer text-sm font-medium text-app-muted underline decoration-app-muted/50 underline-offset-4 hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green">
+                          {getFollowUpStatus(application) && (
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
+                                getFollowUpStatus(application) === "Overdue"
+                                  ? "bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800/60"
+                                  : "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60"
+                              }`}
+                            >
+                              {getFollowUpStatus(application)}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    <details className="mt-3 max-w-sm">
+                      <summary className="w-fit cursor-pointer text-xs font-medium text-app-muted underline decoration-app-border underline-offset-4 hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand">
                         Status history
                       </summary>
                       {application.statusHistory?.length ? (
-                        <ol className="mt-4 space-y-3 border-l border-app-muted/25 pl-4">
+                        <ol className="mt-3 space-y-2.5 border-l border-app-border pl-3.5">
                           {application.statusHistory.map((entry, index) => (
                             <li className="relative" key={`${entry.status}-${entry.changedAt}-${index}`}>
-                              <span className="absolute left-[-1.28rem] top-1.5 size-2 rounded-full bg-lime-green" aria-hidden="true" />
-                              <p className="text-sm font-semibold">{entry.status}</p>
-                              <time className="mt-1 block text-xs text-app-muted" dateTime={entry.changedAt}>
+                              <span className="absolute -left-[1.09rem] top-1.5 size-1.5 rounded-full bg-app-brand" aria-hidden="true" />
+                              <p className="text-xs font-medium text-app-text">{entry.status}</p>
+                              <time className="block text-[11px] text-app-muted" dateTime={entry.changedAt}>
                                 {new Date(entry.changedAt).toLocaleString(undefined, {
                                   dateStyle: "medium",
                                   timeStyle: "short",
@@ -553,47 +560,34 @@ function ApplicationsPage() {
                           ))}
                         </ol>
                       ) : (
-                        <p className="mt-3 text-sm text-app-muted">
+                        <p className="mt-2 text-xs text-app-muted">
                           No status changes have been recorded yet.
                         </p>
                       )}
                     </details>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        STATUS_STYLES[application.status] ??
-                        "bg-lime-green/15 text-app-text"
-                      }`}
-                    >
-                      {application.status}
-                    </span>
-
-                    <span className="rounded-full border border-app-muted/25 px-3 py-1 text-xs text-app-muted">
-                      {application.platform}
-                    </span>
-
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
                     {application.originalUrl && (
                       <a
-                        className="inline-flex items-center gap-1 rounded-full border border-app-muted/25 px-3 py-2 text-sm font-medium text-app-text hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-app-border px-2.5 text-xs font-medium text-app-text transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                         href={application.originalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        View job <ExternalLink size={14} aria-hidden="true" />
+                        View job <ExternalLink size={12} aria-hidden="true" />
                       </a>
                     )}
 
                     <Link
-                      className="ml-1 text-sm font-semibold text-app-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                      className="inline-flex h-8 items-center rounded-lg border border-app-border px-2.5 text-xs font-medium text-app-text transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                       to={`/applications/${application.id}/edit`}
                     >
                       Edit
                     </Link>
 
                     <button
-                      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-semibold text-red-700 hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60 dark:text-red-300 dark:focus-visible:outline-red-300"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60 dark:text-red-400 dark:focus-visible:outline-red-400"
                       type="button"
                       disabled={deletingId !== null}
                       onClick={() => {
@@ -601,10 +595,9 @@ function ApplicationsPage() {
                         setPendingDelete(application);
                       }}
                     >
-                      <Trash2 size={16} aria-hidden="true" />
+                      <Trash2 size={13} aria-hidden="true" />
                       {deletingId === application.id ? "Deleting…" : "Delete"}
                     </button>
-
                   </div>
                 </div>
               </li>
@@ -613,11 +606,11 @@ function ApplicationsPage() {
 
           {pagination.totalPages > 1 && (
             <nav
-              className="mt-6 flex items-center justify-between gap-4 border-t border-app-muted/20 pt-5"
+              className="mt-5 flex items-center justify-between gap-4"
               aria-label="Application pages"
             >
               <button
-                className="cursor-pointer rounded-full border border-app-muted/30 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-9 cursor-pointer rounded-lg border border-app-border bg-app-surface px-3.5 text-sm font-medium transition-colors hover:bg-app-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((currentPage) => currentPage - 1)}
@@ -630,7 +623,7 @@ function ApplicationsPage() {
               </p>
 
               <button
-                className="cursor-pointer rounded-full border border-app-muted/30 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-9 cursor-pointer rounded-lg border border-app-border bg-app-surface px-3.5 text-sm font-medium transition-colors hover:bg-app-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
                 type="button"
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((currentPage) => currentPage + 1)}
@@ -644,7 +637,7 @@ function ApplicationsPage() {
 
       {pendingDelete && (
         <div
-          className="fixed inset-0 z-50 grid min-h-full place-items-center overflow-y-auto bg-midnight-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid min-h-full place-items-center overflow-y-auto bg-black/50 p-4 backdrop-blur-[1px]"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-application-title"
@@ -660,23 +653,23 @@ function ApplicationsPage() {
             }
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-app-muted/25 bg-app-background p-6 text-app-text shadow-2xl sm:p-7">
-            <h2 id="delete-application-title" className="text-xl font-semibold">
+          <div className="w-full max-w-sm rounded-xl border border-app-border bg-app-surface p-6 text-app-text shadow-xl">
+            <h2 id="delete-application-title" className="text-base font-semibold">
               Delete this application?
             </h2>
-            <p id="delete-application-description" className="mt-3 leading-6 text-app-muted">
-              Delete the application for <span className="font-semibold text-app-text">{pendingDelete.company}</span>? This cannot be undone.
+            <p id="delete-application-description" className="mt-2 text-sm leading-6 text-app-muted">
+              Delete the application for <span className="font-medium text-app-text">{pendingDelete.company}</span>? This cannot be undone.
             </p>
 
             {deleteFeedback?.type === "error" && (
-              <p className="mt-4 text-sm text-red-700 dark:text-red-300" role="alert">
+              <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">
                 {deleteFeedback.message}
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <div className="mt-5 flex justify-end gap-2.5">
               <button
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-app-muted/30 px-5 py-2.5 text-sm font-semibold text-app-text hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-app-border px-3.5 text-sm font-medium text-app-text hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-wait disabled:opacity-60"
                 type="button"
                 autoFocus
                 disabled={deletingId !== null}
@@ -688,12 +681,12 @@ function ApplicationsPage() {
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60 dark:bg-red-600 dark:hover:bg-red-500"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-red-600 px-3.5 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60"
                 type="button"
                 disabled={deletingId !== null}
                 onClick={() => handleDeleteApplication(pendingDelete)}
               >
-                {deletingId === pendingDelete.id ? "Deleting…" : "Delete application"}
+                {deletingId === pendingDelete.id ? "Deleting…" : "Delete"}
               </button>
             </div>
           </div>

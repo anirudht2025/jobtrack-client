@@ -5,9 +5,9 @@ import { fromZonedTime } from "date-fns-tz";
 import { Link } from "react-router";
 
 const inputClass =
-  "w-full rounded-xl border border-app-muted/30 bg-app-surface px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60";
+  "w-full rounded-lg border border-app-border bg-app-background px-3 py-2 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60";
 
-const labelClass = "mb-2 block text-sm font-medium";
+const labelClass = "mb-1.5 block text-xs font-medium text-app-muted";
 
 const defaultTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -76,57 +76,66 @@ function NewApplicationPage() {
 
   return (
     <section
-      className="my-auto w-full max-w-3xl py-16"
+      className="w-full max-w-3xl"
       aria-labelledby="new-application-title"
     >
-      <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-        Applications
-      </p>
+      <header className="border-b border-app-border pb-5">
+        <Link
+          className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-text"
+          to="/applications"
+        >
+          <ArrowLeft size={13} aria-hidden="true" />
+          Back to applications
+        </Link>
+        <h1
+          id="new-application-title"
+          className="text-2xl font-semibold tracking-tight"
+        >
+          Add an application
+        </h1>
+        <p className="mt-1 text-sm text-app-muted">
+          Record the role details, dates, and resume version you used.
+        </p>
+      </header>
 
-      <h1
-        id="new-application-title"
-        className="text-4xl font-semibold tracking-tight sm:text-5xl"
+      <form
+        className="mt-6 space-y-5 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6"
+        onSubmit={handleSubmit}
       >
-        Add an application
-      </h1>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelClass} htmlFor="company">
+              Company
+            </label>
+            <input
+              className={inputClass}
+              id="company"
+              name="company"
+              type="text"
+              autoComplete="organization"
+              required
+              disabled={isSaving}
+            />
+          </div>
 
-      <p className="mt-4 leading-7 text-app-muted">
-        Add the job details you want to keep track of.
-      </p>
-
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <div>
-          <label className={labelClass} htmlFor="company">
-            Company
-          </label>
-          <input
-            className={inputClass}
-            id="company"
-            name="company"
-            type="text"
-            autoComplete="organization"
-            required
-            disabled={isSaving}
-          />
-        </div>
-
-        <div>
-          <label className={labelClass} htmlFor="title">
-            Job title
-          </label>
-          <input
-            className={inputClass}
-            id="title"
-            name="title"
-            type="text"
-            required
-            disabled={isSaving}
-          />
+          <div>
+            <label className={labelClass} htmlFor="title">
+              Job title
+            </label>
+            <input
+              className={inputClass}
+              id="title"
+              name="title"
+              type="text"
+              required
+              disabled={isSaving}
+            />
+          </div>
         </div>
 
         <div>
           <label className={labelClass} htmlFor="originalUrl">
-            Original job URL <span className="text-app-muted">(optional)</span>
+            Original job URL <span className="font-normal">(optional)</span>
           </label>
           <input
             className={inputClass}
@@ -138,7 +147,7 @@ function NewApplicationPage() {
           />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="platform">
               Platform
@@ -191,23 +200,39 @@ function NewApplicationPage() {
           </div>
         </div>
 
-        <div>
-          <label className={labelClass} htmlFor="location">
-            Location <span className="text-app-muted">(optional)</span>
-          </label>
-          <input
-            className={inputClass}
-            id="location"
-            name="location"
-            type="text"
-            autoComplete="address-level2"
-            disabled={isSaving}
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelClass} htmlFor="location">
+              Location <span className="font-normal">(optional)</span>
+            </label>
+            <input
+              className={inputClass}
+              id="location"
+              name="location"
+              type="text"
+              autoComplete="address-level2"
+              disabled={isSaving}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass} htmlFor="salary">
+              Salary <span className="font-normal">(optional)</span>
+            </label>
+            <input
+              className={inputClass}
+              id="salary"
+              name="salary"
+              type="text"
+              placeholder="e.g. 12 LPA or $90k–$110k/year"
+              disabled={isSaving}
+            />
+          </div>
         </div>
 
         <div>
           <label className={labelClass} htmlFor="resumeId">
-            Resume submitted <span className="text-app-muted">(optional)</span>
+            Resume submitted <span className="font-normal">(optional)</span>
           </label>
           <select
             className={inputClass}
@@ -224,7 +249,7 @@ function NewApplicationPage() {
               </option>
             ))}
           </select>
-          <p className="mt-2 text-sm text-app-muted">
+          <p className="mt-1.5 text-xs text-app-muted">
             {resumeLoadError ||
               (resumes.length === 0
                 ? "Save resumes in your profile to select one here."
@@ -232,10 +257,10 @@ function NewApplicationPage() {
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="employmentType">
-              Employment type <span className="text-app-muted">(optional)</span>
+              Employment type <span className="font-normal">(optional)</span>
             </label>
             <input
               className={inputClass}
@@ -248,7 +273,7 @@ function NewApplicationPage() {
 
           <div>
             <label className={labelClass} htmlFor="workMode">
-              Work mode <span className="text-app-muted">(optional)</span>
+              Work mode <span className="font-normal">(optional)</span>
             </label>
             <input
               className={inputClass}
@@ -260,24 +285,10 @@ function NewApplicationPage() {
           </div>
         </div>
 
-        <div>
-          <label className={labelClass} htmlFor="salary">
-            Salary <span className="text-app-muted">(optional)</span>
-          </label>
-          <input
-            className={inputClass}
-            id="salary"
-            name="salary"
-            type="text"
-            placeholder="For example: 12 LPA or $90k–$110k/year"
-            disabled={isSaving}
-          />
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="savedDate">
-              Date saved <span className="text-app-muted">(optional)</span>
+              Date saved <span className="font-normal">(optional)</span>
             </label>
             <input
               className={inputClass}
@@ -290,7 +301,7 @@ function NewApplicationPage() {
 
           <div>
             <label className={labelClass} htmlFor="appliedDate">
-              Date applied <span className="text-app-muted">(optional)</span>
+              Date applied <span className="font-normal">(optional)</span>
             </label>
             <input
               className={inputClass}
@@ -302,11 +313,11 @@ function NewApplicationPage() {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="interviewAt">
               Interview date and time{" "}
-              <span className="text-app-muted">(optional)</span>
+              <span className="font-normal">(optional)</span>
             </label>
             <input
               className={inputClass}
@@ -335,7 +346,7 @@ function NewApplicationPage() {
 
         <div>
           <label className={labelClass} htmlFor="followUpDate">
-            Follow-up date <span className="text-app-muted">(optional)</span>
+            Follow-up date <span className="font-normal">(optional)</span>
           </label>
           <input
             className={inputClass}
@@ -348,7 +359,7 @@ function NewApplicationPage() {
 
         <div>
           <label className={labelClass} htmlFor="notes">
-            Notes <span className="text-app-muted">(optional)</span>
+            Notes <span className="font-normal">(optional)</span>
           </label>
           <textarea
             className={inputClass}
@@ -363,41 +374,36 @@ function NewApplicationPage() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-3"
+            className="flex items-center gap-2 text-sm text-app-brand"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime-green text-midnight-black motion-safe:animate-pulse motion-reduce:animate-none">
-              <Check size={20} strokeWidth={3} aria-hidden="true" />
-            </span>
-            <span className="text-sm font-medium text-app-text">
-              {feedback.message}
-            </span>
+            <Check size={15} aria-hidden="true" />
+            <span className="font-medium">{feedback.message}</span>
           </div>
         ) : (
           feedback && (
             <p
               role="alert"
               aria-live="polite"
-              className="text-sm text-red-700 dark:text-red-300"
+              className="text-sm text-red-600 dark:text-red-400"
             >
               {feedback.message}
             </p>
           )
         )}
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3 border-t border-app-border pt-4">
           <button
-            className="inline-flex cursor-pointer items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-wait disabled:opacity-70"
             type="submit"
             disabled={isSaving}
           >
-            {isSaving ? "Saving application…" : "Save application"}
+            {isSaving ? "Saving…" : "Save application"}
           </button>
           <Link
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-app-muted/30 px-5 py-3 text-sm font-semibold text-app-text transition-colors hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-app-border px-3.5 text-sm font-medium text-app-text transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
             to="/applications"
           >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to applications
+            Cancel
           </Link>
         </div>
       </form>

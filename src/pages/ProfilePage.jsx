@@ -21,7 +21,7 @@ import api from "../api/axiosInstance";
 import { sessionRestored } from "../features/auth/authSlice";
 
 const inputClass =
-  "min-w-0 flex-1 rounded-xl border border-app-muted/30 bg-app-surface px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60";
+  "min-w-0 flex-1 rounded-lg border border-app-border bg-app-background px-3 py-2 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60";
 
 const profileFields = [
   { key: "address", label: "Address", icon: MapPin, type: "textarea" },
@@ -230,17 +230,17 @@ function ProfilePage() {
 
   if (status === "checking") {
     return (
-      <section className="my-auto w-full max-w-2xl py-20" aria-live="polite" aria-busy="true">
-        <p className="text-app-muted">Checking your sign-in status…</p>
+      <section className="w-full max-w-2xl" aria-live="polite" aria-busy="true">
+        <p className="text-sm text-app-muted">Checking your sign-in status…</p>
       </section>
     );
   }
 
   if (status === "error") {
     return (
-      <section className="my-auto w-full max-w-2xl py-20">
-        <h1 className="text-3xl font-semibold tracking-tight">Profile unavailable</h1>
-        <p className="mt-4 leading-7 text-app-muted">
+      <section className="w-full max-w-2xl">
+        <h1 className="text-xl font-semibold tracking-tight">Profile unavailable</h1>
+        <p className="mt-2 text-sm text-app-muted">
           {error || "We couldn’t check your sign-in status. Please try again."}
         </p>
       </section>
@@ -249,14 +249,14 @@ function ProfilePage() {
 
   if (!user) {
     return (
-      <section className="my-auto w-full max-w-2xl py-20">
-        <h1 className="text-3xl font-semibold tracking-tight">Sign in to view your profile</h1>
-        <p className="mt-4 leading-7 text-app-muted">
+      <section className="w-full max-w-2xl">
+        <h1 className="text-xl font-semibold tracking-tight">Sign in to view your profile</h1>
+        <p className="mt-2 text-sm text-app-muted">
           Your profile information is available after you log in.
         </p>
         <Link
           to="/login"
-          className="mt-6 inline-flex rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+          className="mt-4 inline-flex h-9 items-center rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
         >
           Go to log in
         </Link>
@@ -265,27 +265,37 @@ function ProfilePage() {
   }
 
   return (
-    <section className="my-auto w-full max-w-3xl py-16" aria-labelledby="profile-title">
-      <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-        Account
-      </p>
-      <h1 id="profile-title" className="text-4xl font-semibold tracking-tight sm:text-5xl">
-        Your profile
-      </h1>
-      <p className="mt-4 leading-7 text-app-muted">
-        Keep your contact details and professional links ready to copy when applying.
-      </p>
+    <section className="w-full max-w-3xl" aria-labelledby="profile-title">
+      <header className="border-b border-app-border pb-5">
+        <h1 id="profile-title" className="text-2xl font-semibold tracking-tight">
+          Profile
+        </h1>
+        <p className="mt-1 text-sm text-app-muted">
+          Keep your contact details, professional links, and resumes ready when applying.
+        </p>
+      </header>
 
-      <form className="mt-8 space-y-8" onSubmit={handleSubmit}>
+      <form className="mt-6 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6" onSubmit={handleSubmit}>
         <section aria-labelledby="contact-links-title">
-          <h2 id="contact-links-title" className="mb-5 text-2xl font-semibold">
-            Contact and professional links
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border pb-4">
+            <h2 id="contact-links-title" className="text-base font-semibold">
+              Contact and professional links
+            </h2>
+            {!isEditing && (
+              <button
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+                type="button"
+                onClick={startEditing}
+              >
+                <Pencil size={13} aria-hidden="true" /> Edit profile
+              </button>
+            )}
+          </div>
 
-          <div className="space-y-5">
+          <div className="mt-5 space-y-4">
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium" htmlFor="name">
-                <UserRound size={16} aria-hidden="true" /> Name
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-app-muted" htmlFor="name">
+                <UserRound size={14} aria-hidden="true" /> Name
               </label>
               <div className="flex gap-2">
                 <input
@@ -299,32 +309,32 @@ function ProfilePage() {
                   disabled={!isEditing || isSaving}
                 />
                 <button
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-app-muted/30 px-4 py-3 text-sm font-medium hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-not-allowed disabled:opacity-50"
                   type="button"
                   onClick={() => handleCopy(valueFor("name"), "Name")}
                   disabled={!valueFor("name")}
                   aria-label="Copy name"
                   title="Copy name"
                 >
-                  <Copy size={16} aria-hidden="true" /> Copy
+                  <Copy size={13} aria-hidden="true" /> Copy
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="mb-2 flex items-center gap-2 text-sm font-medium" htmlFor="account-email">
-                <Mail size={16} aria-hidden="true" /> Email address
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-app-muted" htmlFor="account-email">
+                <Mail size={14} aria-hidden="true" /> Email address
               </label>
               <div className="flex gap-2">
                 <input className={inputClass} id="account-email" value={user.email} readOnly disabled />
                 <button
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-app-muted/30 px-4 py-3 text-sm font-medium hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                   type="button"
                   onClick={() => handleCopy(user.email, "Email")}
                   aria-label="Copy email address"
                   title="Copy email address"
                 >
-                  <Copy size={16} aria-hidden="true" /> Copy
+                  <Copy size={13} aria-hidden="true" /> Copy
                 </button>
               </div>
               <p className="mt-1 text-xs text-app-muted">Account email is used to sign in and is read-only here.</p>
@@ -332,8 +342,8 @@ function ProfilePage() {
 
             {profileFields.map(({ key, label, icon: Icon, type }) => (
               <div key={key}>
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium" htmlFor={key}>
-                  <Icon size={16} aria-hidden="true" /> {label}
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-app-muted" htmlFor={key}>
+                  <Icon size={14} aria-hidden="true" /> {label}
                 </label>
                 <div className="flex gap-2">
                   {type === "textarea" ? (
@@ -360,14 +370,14 @@ function ProfilePage() {
                     />
                   )}
                   <button
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-app-muted/30 px-4 py-3 text-sm font-medium hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-not-allowed disabled:opacity-50"
                     type="button"
                     onClick={() => handleCopy(valueFor(key), label)}
                     disabled={!valueFor(key)}
                     aria-label={`Copy ${label}`}
                     title={`Copy ${label}`}
                   >
-                    <Copy size={16} aria-hidden="true" /> Copy
+                    <Copy size={13} aria-hidden="true" /> Copy
                   </button>
                 </div>
               </div>
@@ -375,95 +385,86 @@ function ProfilePage() {
           </div>
         </section>
 
-        {saveError && <p className="text-sm text-red-700 dark:text-red-300" role="alert">{saveError}</p>}
+        {saveError && <p className="mt-4 text-sm text-red-600 dark:text-red-400" role="alert">{saveError}</p>}
         {feedback && (
-          <div className="flex items-center gap-3" role="status" aria-live="polite">
-            <span className="flex size-9 items-center justify-center rounded-full bg-lime-green text-midnight-black motion-safe:animate-pulse motion-reduce:animate-none">
-              <Check size={18} strokeWidth={3} aria-hidden="true" />
-            </span>
-            <span className="text-sm font-medium">{feedback}</span>
+          <div className="mt-4 flex items-center gap-2 text-sm text-app-brand" role="status" aria-live="polite">
+            <Check size={15} aria-hidden="true" />
+            <span className="font-medium">{feedback}</span>
           </div>
         )}
 
-        {isEditing ? (
-          <div className="mt-4 flex flex-wrap gap-3">
+        {isEditing && (
+          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-app-border pt-4">
             <button
-              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-wait disabled:opacity-70"
               type="submit"
               disabled={isSaving}
             >
-              {isSaving ? "Saving profile…" : "Save changes"}
+              {isSaving ? "Saving…" : "Save changes"}
             </button>
             <button
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-app-muted/30 px-6 py-3 text-sm font-semibold hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3.5 text-sm font-medium hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
               type="button"
               onClick={cancelEditing}
               disabled={isSaving}
             >
-              <X size={16} aria-hidden="true" /> Cancel
+              <X size={14} aria-hidden="true" /> Cancel
             </button>
           </div>
-        ) : (
-          <button
-            className="mt-4 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
-            type="button"
-            onClick={startEditing}
-          >
-            <Pencil size={16} aria-hidden="true" /> Edit profile
-          </button>
         )}
       </form>
 
-      <section className="mt-12 border-t border-app-muted/20 pt-8" aria-labelledby="resumes-title">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="mt-6 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6" aria-labelledby="resumes-title">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <p className="mb-2 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">Quick access</p>
-            <h2 id="resumes-title" className="text-2xl font-semibold">Saved resumes</h2>
+            <h2 id="resumes-title" className="text-base font-semibold">Saved resumes</h2>
+            <p className="mt-0.5 text-xs text-app-muted">Keep up to three role-specific PDF or DOCX resumes ready to download.</p>
           </div>
-          <p className="text-sm text-app-muted">{resumes.length} of 3 saved</p>
+          <p className="font-mono text-xs text-app-muted">{resumes.length} / 3 saved</p>
         </div>
-        <p className="mt-2 leading-7 text-app-muted">Keep up to three role-specific PDF or DOCX resumes ready to download.</p>
 
         {resumes.length < 3 && (
-          <form className="mt-6 max-w-2xl space-y-5 rounded-2xl border border-app-muted/20 bg-app-surface p-5 sm:p-6" onSubmit={handleResumeUpload}>
+          <form className="mt-5 space-y-4 rounded-lg border border-app-border bg-app-background p-4" onSubmit={handleResumeUpload}>
             <div>
-              <label className="mb-2 block text-sm font-medium" htmlFor="resume-role">Role / resume label</label>
-              <input className="w-full rounded-xl border border-app-muted/30 bg-app-background px-4 py-3 text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60" id="resume-role" value={resumeRole} onChange={(event) => setResumeRole(event.target.value)} maxLength={100} placeholder="e.g. Frontend Developer" required disabled={isUploadingResume} />
+              <label className="mb-1.5 block text-xs font-medium text-app-muted" htmlFor="resume-role">Role / resume label</label>
+              <input className="h-9 w-full rounded-lg border border-app-border bg-app-surface px-3 text-sm text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60" id="resume-role" value={resumeRole} onChange={(event) => setResumeRole(event.target.value)} maxLength={100} placeholder="e.g. Frontend Developer" required disabled={isUploadingResume} />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium" htmlFor="resume-file">Resume file</label>
-              <input className="block w-full rounded-xl border border-app-muted/30 bg-app-background px-4 py-3 text-sm text-app-text file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-lime-green file:px-4 file:py-2 file:text-sm file:font-semibold file:text-midnight-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60" id="resume-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setResumeFile(event.target.files?.[0] ?? null)} required disabled={isUploadingResume} />
-              <p className="mt-2 text-sm text-app-muted">PDF or DOCX · up to 5 MB</p>
+              <label className="mb-1.5 block text-xs font-medium text-app-muted" htmlFor="resume-file">Resume file</label>
+              <input className="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2 text-xs text-app-text file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-app-accent file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-app-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60" id="resume-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setResumeFile(event.target.files?.[0] ?? null)} required disabled={isUploadingResume} />
+              <p className="mt-1.5 text-xs text-app-muted">PDF or DOCX · up to 5 MB</p>
             </div>
-            <button className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:cursor-wait disabled:opacity-60" type="submit" disabled={isUploadingResume}>
-              <Upload size={16} aria-hidden="true" /> {isUploadingResume ? "Uploading…" : "Save resume"}
+            <button className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:cursor-wait disabled:opacity-60" type="submit" disabled={isUploadingResume}>
+              <Upload size={14} aria-hidden="true" /> {isUploadingResume ? "Uploading…" : "Save resume"}
             </button>
           </form>
         )}
 
-        {resumeError && <p className="mt-4 text-sm text-red-700 dark:text-red-300" role="alert">{resumeError}</p>}
-        {resumeFeedback && <p className="mt-4 text-sm font-medium text-app-text" role="status" aria-live="polite">{resumeFeedback}</p>}
+        {resumeError && <p className="mt-4 text-sm text-red-600 dark:text-red-400" role="alert">{resumeError}</p>}
+        {resumeFeedback && <p className="mt-4 text-sm font-medium text-app-brand" role="status" aria-live="polite">{resumeFeedback}</p>}
         {isLoadingResumes ? (
-          <p className="mt-6 text-app-muted" role="status">Loading saved resumes…</p>
+          <p className="mt-5 text-sm text-app-muted" role="status">Loading saved resumes…</p>
         ) : resumes.length === 0 ? (
-          <p className="mt-6 rounded-2xl border border-dashed border-app-muted/30 px-5 py-8 text-center text-app-muted">Your saved resumes will appear here.</p>
+          <p className="mt-5 rounded-lg border border-dashed border-app-border px-4 py-6 text-center text-sm text-app-muted">Your saved resumes will appear here.</p>
         ) : (
-          <ul className="mt-6 divide-y divide-app-muted/15">
+          <ul className="mt-5 divide-y divide-app-border">
             {resumes.map((resume) => (
-              <li className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between" key={resume.id}>
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="rounded-xl bg-lime-green/15 p-3 text-app-text"><FileText size={20} aria-hidden="true" /></span>
+              <li className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between" key={resume.id}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-muted">
+                    <FileText size={16} aria-hidden="true" />
+                  </span>
                   <div className="min-w-0">
-                    <h3 className="font-semibold">{resume.roleTitle}</h3>
-                    <p className="mt-1 truncate text-sm text-app-muted">{resume.originalName} · {(resume.fileSize / (1024 * 1024)).toFixed(1)} MB</p>
+                    <h3 className="text-sm font-medium">{resume.roleTitle}</h3>
+                    <p className="truncate text-xs text-app-muted">{resume.originalName} · {(resume.fileSize / (1024 * 1024)).toFixed(1)} MB</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <button className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-app-muted/30 px-4 py-2 text-sm font-medium hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green disabled:opacity-60" type="button" onClick={() => handleResumeDownload(resume)} disabled={resumeActionId !== null}>
-                    <Download size={16} aria-hidden="true" /> Download
+                  <button className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-2.5 text-xs font-medium hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand disabled:opacity-60" type="button" onClick={() => handleResumeDownload(resume)} disabled={resumeActionId !== null}>
+                    <Download size={13} aria-hidden="true" /> Download
                   </button>
-                  <button className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-700/30 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-60 dark:text-red-300" type="button" onClick={() => handleResumeDelete(resume)} disabled={resumeActionId !== null}>
-                    <Trash2 size={16} aria-hidden="true" /> Delete
+                  <button className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-red-600 hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-60 dark:text-red-400" type="button" onClick={() => handleResumeDelete(resume)} disabled={resumeActionId !== null}>
+                    <Trash2 size={13} aria-hidden="true" /> Delete
                   </button>
                 </div>
               </li>

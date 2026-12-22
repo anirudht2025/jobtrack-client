@@ -1,84 +1,148 @@
 import { Link } from "react-router";
-import { BriefcaseBusiness, CalendarDays, Files } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-const highlights = [
+const samplePipeline = [
   {
-    icon: BriefcaseBusiness,
-    title: "Track every opportunity",
-    description: "See each role move from saved to offer in one clear list.",
+    company: "Stripe",
+    role: "Frontend Engineer",
+    stage: "Interview",
+    stageStyle:
+      "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60",
+    note: "Thu, 2:00 PM",
   },
   {
-    icon: CalendarDays,
-    title: "Stay ahead of next steps",
-    description: "Keep interviews and follow-ups visible on your calendar.",
+    company: "Linear",
+    role: "Product Engineer",
+    stage: "Applied",
+    stageStyle:
+      "bg-sky-50 text-sky-800 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800/60",
+    note: "Follow-up in 3d",
   },
   {
-    icon: Files,
-    title: "Be ready to apply",
-    description: "Keep your profile details and tailored resumes close at hand.",
+    company: "Figma",
+    role: "Software Engineer, Systems",
+    stage: "Offer",
+    stageStyle:
+      "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60",
+    note: "Reviewing terms",
+  },
+  {
+    company: "Vercel",
+    role: "Solutions Architect",
+    stage: "Screening",
+    stageStyle:
+      "bg-violet-50 text-violet-800 ring-1 ring-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-800/60",
+    note: "Recruiter call",
+  },
+];
+
+const features = [
+  {
+    title: "Pipeline tracking",
+    description:
+      "Log roles, platforms, status changes, and notes in a filterable list built for active searches.",
+  },
+  {
+    title: "Interview & follow-up calendar",
+    description:
+      "See upcoming interviews in their local time zone alongside overdue and due-today follow-ups.",
+  },
+  {
+    title: "Resumes & profile links",
+    description:
+      "Store role-specific PDF or DOCX resumes and link each one directly to the applications you send.",
   },
 ];
 
 function HomePage() {
   return (
-    <section
-      className="my-auto w-full py-16 sm:py-20"
-      aria-labelledby="welcome-title"
-    >
-      <div className="max-w-3xl">
-        <p className="mb-5 text-sm font-semibold uppercase tracking-[0.16em] text-app-muted">
-          Your job search, organized
-        </p>
-
-        <h1
-          id="welcome-title"
-          className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl md:text-6xl"
-        >
-          Make every opportunity easier to manage.
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-base leading-7 text-app-muted sm:text-lg sm:leading-8">
-          Keep applications, interviews, follow-ups, and the materials you need
-          together—so you can spend less time tracking details and more time
-          moving toward your next role.
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link
-            to="/login"
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-lime-green px-6 py-3 text-sm font-semibold text-midnight-black transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+    <div className="my-auto py-4 sm:py-8">
+      <section
+        className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12"
+        aria-labelledby="welcome-title"
+      >
+        <div>
+          <h1
+            id="welcome-title"
+            className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[42px]"
           >
-            Log in
-          </Link>
+            A quiet workspace for your job search.
+          </h1>
 
-          <Link
-            to="/register"
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-app-muted/30 px-6 py-3 text-sm font-semibold transition-colors hover:bg-app-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
-          >
-            Create your account
-          </Link>
+          <p className="mt-4 max-w-lg text-base leading-7 text-app-muted">
+            Keep every application, interview time, follow-up reminder, and
+            resume version in one place without messy spreadsheets.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              to="/register"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-app-accent px-4 text-sm font-medium text-app-accent-fg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+            >
+              Get started
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+
+            <Link
+              to="/login"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-app-border bg-app-surface px-4 text-sm font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+            >
+              Log in
+            </Link>
+          </div>
         </div>
-      </div>
 
-      <ul className="mt-14 grid gap-4 border-t border-app-muted/20 pt-8 sm:mt-16 sm:grid-cols-3 sm:gap-6">
-        {highlights.map(({ icon: Icon, title, description }) => (
-          <li
-            key={title}
-            className="flex gap-3 rounded-2xl p-3 sm:block sm:p-0"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime-green/15 text-lime-green sm:mb-4">
-              <Icon size={20} aria-hidden="true" />
+        <div
+          className="overflow-hidden rounded-xl border border-app-border bg-app-surface shadow-sm"
+          aria-hidden="true"
+        >
+          <div className="flex items-center justify-between border-b border-app-border bg-app-surface-subtle/60 px-4 py-2.5">
+            <span className="text-xs font-medium text-app-muted">
+              Active pipeline
             </span>
-            <div>
-              <h2 className="font-semibold">{title}</h2>
-              <p className="mt-1 text-sm leading-6 text-app-muted">
-                {description}
-              </p>
-            </div>
+            <span className="font-mono text-xs text-app-muted">4 roles</span>
+          </div>
+          <ul className="divide-y divide-app-border">
+            {samplePipeline.map((item) => (
+              <li
+                key={item.company}
+                className="flex items-center justify-between gap-3 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-app-text">
+                    {item.company}
+                  </p>
+                  <p className="truncate text-xs text-app-muted">{item.role}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="hidden font-mono text-xs text-app-muted sm:inline">
+                    {item.note}
+                  </span>
+                  <span
+                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${item.stageStyle}`}
+                  >
+                    {item.stage}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <ul className="mt-14 grid gap-6 border-t border-app-border pt-8 sm:grid-cols-3">
+        {features.map((feature) => (
+          <li key={feature.title}>
+            <h2 className="text-sm font-semibold text-app-text">
+              {feature.title}
+            </h2>
+            <p className="mt-1.5 text-sm leading-6 text-app-muted">
+              {feature.description}
+            </p>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 

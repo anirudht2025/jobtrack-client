@@ -49,16 +49,40 @@ function reminderTiming(reminder) {
     const today = localDateKey(new Date());
     const dueDate = eventDateKey(reminder);
 
-    if (dueDate < today) return { label: "Overdue", style: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300" };
-    if (dueDate === today) return { label: "Due today", style: "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300" };
-    return { label: "Coming up", style: "bg-lime-green/20 text-app-text" };
+    if (dueDate < today) {
+      return {
+        label: "Overdue",
+        style:
+          "bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800/60",
+      };
+    }
+    if (dueDate === today) {
+      return {
+        label: "Due today",
+        style:
+          "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60",
+      };
+    }
+    return {
+      label: "Coming up",
+      style:
+        "bg-teal-50 text-teal-800 ring-1 ring-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800/60",
+    };
   }
 
   const interviewDay = eventDateKey(reminder);
   if (interviewDay === localDateKey(new Date())) {
-    return { label: "Today", style: "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300" };
+    return {
+      label: "Today",
+      style:
+        "bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60",
+    };
   }
-  return { label: "Coming up", style: "bg-lime-green/20 text-app-text" };
+  return {
+    label: "Coming up",
+    style:
+      "bg-teal-50 text-teal-800 ring-1 ring-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800/60",
+  };
 }
 
 function CalendarPage() {
@@ -149,7 +173,9 @@ function CalendarPage() {
     setIsLoading(true);
     setError("");
     setSelectedEventId("");
-    setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
+    setVisibleMonth(
+      (current) => new Date(current.getFullYear(), current.getMonth() + amount, 1),
+    );
   }
 
   function showCurrentMonth() {
@@ -178,40 +204,35 @@ function CalendarPage() {
   }
 
   return (
-    <section className="my-auto w-full py-12 sm:py-16" aria-labelledby="calendar-title">
-      <header className="border-b border-app-muted/20 pb-8">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.16em] text-app-muted">
-          Interviews and follow-ups
-        </p>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h1 id="calendar-title" className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Calendar
-            </h1>
-            <p className="mt-4 max-w-2xl leading-7 text-app-muted">
-              See interview dates at a glance and keep follow-ups from slipping through.
-            </p>
-          </div>
-          <Link
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-green px-5 py-3 text-sm font-semibold text-midnight-black transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
-            to="/applications"
-          >
-            Manage applications <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+    <section className="w-full" aria-labelledby="calendar-title">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-5">
+        <div>
+          <h1 id="calendar-title" className="text-2xl font-semibold tracking-tight">
+            Calendar
+          </h1>
+          <p className="mt-1 text-sm text-app-muted">
+            Interview dates and upcoming follow-up reminders.
+          </p>
         </div>
+        <Link
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-3.5 text-sm font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
+          to="/applications"
+        >
+          Manage applications <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </header>
 
       {isLoading && (
-        <p className="mt-8 text-app-muted" role="status" aria-live="polite">
+        <p className="mt-6 text-sm text-app-muted" role="status" aria-live="polite">
           Loading calendar…
         </p>
       )}
 
       {!isLoading && error && (
-        <div className="mt-8" role="alert">
-          <p className="text-app-muted">{error}</p>
+        <div className="mt-6 rounded-xl border border-app-border bg-app-surface p-5" role="alert">
+          <p className="text-sm text-app-muted">{error}</p>
           {error === "Please log in to view your calendar." && (
-            <Link className="mt-3 inline-block font-semibold underline underline-offset-4" to="/login">
+            <Link className="mt-3 inline-block text-sm font-medium underline underline-offset-4" to="/login">
               Go to log in
             </Link>
           )}
@@ -219,20 +240,20 @@ function CalendarPage() {
       )}
 
       {!isLoading && !error && (
-        <div className="mt-8 grid items-start 2xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.75fr)]" style={{ columnGap: "4rem", rowGap: "4rem" }}>
-          <section className="min-w-0 rounded-2xl border border-app-muted/20 bg-app-surface p-3 sm:p-6" aria-label={`${monthTitle} calendar`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-4 sm:px-1">
+        <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,0.8fr)]">
+          <section className="min-w-0 rounded-xl border border-app-border bg-app-surface p-4 sm:p-5" aria-label={`${monthTitle} calendar`}>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight">{monthTitle}</h2>
-                <p className="mt-1 text-sm text-app-muted">
+                <h2 className="text-lg font-semibold tracking-tight">{monthTitle}</h2>
+                <p className="mt-0.5 text-xs text-app-muted">
                   {monthEventCount} scheduled {monthEventCount === 1 ? "item" : "items"}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={showCurrentMonth}
-                  className="rounded-full border border-app-muted/25 px-3 py-2 text-sm font-medium hover:bg-app-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                  className="h-8 cursor-pointer rounded-lg border border-app-border px-3 text-xs font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                 >
                   Today
                 </button>
@@ -240,31 +261,31 @@ function CalendarPage() {
                   type="button"
                   onClick={() => changeMonth(-1)}
                   aria-label="Previous month"
-                  className="flex size-10 items-center justify-center rounded-full border border-app-muted/25 hover:bg-app-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-app-border transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                 >
-                  <ArrowLeft size={17} aria-hidden="true" />
+                  <ArrowLeft size={15} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => changeMonth(1)}
                   aria-label="Next month"
-                  className="flex size-10 items-center justify-center rounded-full border border-app-muted/25 hover:bg-app-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                  className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-app-border transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                 >
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="mx-2 grid grid-cols-7 border-b border-app-muted/20 pb-2 text-center text-xs font-semibold uppercase tracking-wide text-app-muted sm:text-sm" style={MONTH_GRID_STYLE}>
-              {WEEKDAYS.map((weekday) => <div className="py-2" key={weekday}>{weekday}</div>)}
+            <div className="grid grid-cols-7 border-b border-app-border pb-2 text-center text-xs font-medium text-app-muted" style={MONTH_GRID_STYLE}>
+              {WEEKDAYS.map((weekday) => <div className="py-1.5" key={weekday}>{weekday}</div>)}
             </div>
 
-            <div className="overflow-x-auto pb-2">
+            <div className="overflow-x-auto pt-2">
               <div className="w-full min-w-0" style={{ containerType: "inline-size" }}>
-                <div className="calendar-day-grid grid grid-cols-7 gap-2 rounded-2xl bg-app-muted/25 p-2" role="grid" aria-label={monthTitle} style={MONTH_GRID_STYLE}>
+                <div className="calendar-day-grid grid grid-cols-7 gap-1.5 rounded-xl bg-app-surface-subtle p-1.5" role="grid" aria-label={monthTitle} style={MONTH_GRID_STYLE}>
                   {calendarCells.map((cell, index) => {
                     if (!cell) {
-                      return <div className="rounded-lg border border-app-muted/25 bg-app-surface" key={`empty-${index}`} aria-hidden="true" />;
+                      return <div className="rounded-lg border border-transparent bg-app-background/40" key={`empty-${index}`} aria-hidden="true" />;
                     }
 
                     const dayEvents = eventsByDate.get(cell.dateKey) ?? [];
@@ -274,33 +295,33 @@ function CalendarPage() {
                     const hasFollowUp = dayEvents.some((event) => event.type === "Follow-up");
 
                     const dayStyle = isToday
-                      ? "border-lime-green bg-lime-green/15 ring-2 ring-inset ring-lime-green"
+                      ? "border-app-brand bg-app-brand/10 ring-1 ring-inset ring-app-brand"
                       : hasInterview
-                        ? "border-lime-green/60 bg-lime-green/10"
+                        ? "border-app-brand/50 bg-app-surface"
                         : hasFollowUp
-                          ? "border-amber-400/60 bg-amber-100/60 dark:bg-amber-950/20"
+                          ? "border-amber-400/60 bg-amber-50/70 dark:bg-amber-950/20"
                           : isWeekend
-                            ? "border-app-muted/25 bg-app-background/35"
-                            : "border-app-muted/25 bg-app-surface";
+                            ? "border-app-border/60 bg-app-background/60"
+                            : "border-app-border bg-app-surface";
 
                     return (
-                      <div className={`calendar-day-cell min-h-0 min-w-0 rounded-lg border p-1.5 transition-colors sm:p-2 ${dayStyle}`} role="gridcell" key={cell.dateKey}>
+                      <div className={`calendar-day-cell min-h-0 min-w-0 rounded-lg border p-1 transition-colors sm:p-1.5 ${dayStyle}`} role="gridcell" key={cell.dateKey}>
                         <button
                           type="button"
                           disabled={dayEvents.length === 0}
                           onClick={() => setSelectedEventId(dayEvents[0]?.id)}
                           aria-label={`${cell.date.toLocaleDateString(undefined, { dateStyle: "full" })}${dayEvents.length ? `, ${dayEvents.length} scheduled ${dayEvents.length === 1 ? "item" : "items"}. Select to view details.` : ", no scheduled items"}`}
                           aria-pressed={Boolean(selectedEvent && eventDateKey(selectedEvent) === cell.dateKey)}
-                          className={`calendar-day-button flex h-full w-full flex-col rounded-md p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-lime-green sm:p-1.5 ${dayEvents.length ? "cursor-pointer" : "cursor-default"} disabled:opacity-100`}
+                          className={`calendar-day-button flex h-full w-full flex-col rounded-md p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-app-brand ${dayEvents.length ? "cursor-pointer" : "cursor-default"} disabled:opacity-100`}
                         >
-                          <span className={`calendar-day-number flex size-5 items-center justify-center rounded-full text-[10px] font-semibold sm:size-8 sm:text-sm ${isToday ? "bg-lime-green text-midnight-black" : "text-app-muted"}`}>
+                          <span className={`calendar-day-number flex size-5 items-center justify-center rounded-md font-mono text-[10px] font-medium sm:size-6 sm:text-xs ${isToday ? "bg-app-accent text-app-accent-fg" : "text-app-muted"}`}>
                             {cell.dayNumber}
                           </span>
                           {dayEvents.length > 0 && (
-                            <span className="mt-auto flex gap-1 pb-1 pl-1" aria-hidden="true">
-                              {hasInterview && <span className="size-2 rounded-full bg-lime-green" />}
-                              {hasFollowUp && <span className="size-2 rounded-full bg-amber-400" />}
-                              {dayEvents.length > 2 && <span className="text-[10px] font-medium leading-none text-app-muted">+{dayEvents.length - 2}</span>}
+                            <span className="mt-auto flex items-center gap-1 pb-0.5 pl-0.5" aria-hidden="true">
+                              {hasInterview && <span className="size-1.5 rounded-full bg-app-brand" />}
+                              {hasFollowUp && <span className="size-1.5 rounded-full bg-amber-500" />}
+                              {dayEvents.length > 2 && <span className="font-mono text-[10px] leading-none text-app-muted">+{dayEvents.length - 2}</span>}
                             </span>
                           )}
                         </button>
@@ -311,64 +332,72 @@ function CalendarPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-2 px-2 pt-4 text-xs text-app-muted sm:text-sm">
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-lime-green" aria-hidden="true" /> Interview</span>
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-amber-400" aria-hidden="true" /> Follow-up</span>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-3 text-xs text-app-muted">
+              <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-app-brand" aria-hidden="true" /> Interview</span>
+              <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-amber-500" aria-hidden="true" /> Follow-up</span>
             </div>
 
             {selectedEvent && (
-              <article className="mt-5 rounded-xl border border-app-muted/20 bg-app-background p-4 sm:p-5" aria-live="polite">
+              <article className="mt-4 rounded-lg border border-app-border bg-app-background p-4" aria-live="polite">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-lime-green">{selectedEvent.type}</p>
-                    <h3 className="mt-1 text-lg font-semibold">{selectedEvent.company}</h3>
-                    <p className="mt-1 text-sm text-app-muted">{selectedEvent.title}</p>
+                    <p className="text-xs font-medium text-app-brand">{selectedEvent.type}</p>
+                    <h3 className="mt-0.5 text-base font-semibold">{selectedEvent.company}</h3>
+                    <p className="text-sm text-app-muted">{selectedEvent.title}</p>
                   </div>
-                  <Link className="inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4 hover:text-lime-green" to={`/applications/${selectedEvent.applicationId}/edit`}>
-                    Edit details <ArrowRight size={14} aria-hidden="true" />
+                  <Link className="inline-flex items-center gap-1 text-xs font-medium underline decoration-app-border underline-offset-4 hover:text-app-brand" to={`/applications/${selectedEvent.applicationId}/edit`}>
+                    Edit details <ArrowRight size={12} aria-hidden="true" />
                   </Link>
                 </div>
-                <p className="mt-4 flex items-center gap-2 text-sm"><Clock3 size={16} className="text-app-muted" aria-hidden="true" />{formatEventDate(selectedEvent)}{selectedEvent.timeZone ? ` (${selectedEvent.timeZone})` : ""}</p>
-                {selectedEvent.notes && <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-app-muted"><MessageSquareText size={16} className="mt-1 shrink-0" aria-hidden="true" />{selectedEvent.notes}</p>}
+                <p className="mt-3 flex items-center gap-2 text-xs text-app-text">
+                  <Clock3 size={14} className="text-app-muted" aria-hidden="true" />
+                  {formatEventDate(selectedEvent)}{selectedEvent.timeZone ? ` (${selectedEvent.timeZone})` : ""}
+                </p>
+                {selectedEvent.notes && (
+                  <p className="mt-2 flex items-start gap-2 text-xs leading-5 text-app-muted">
+                    <MessageSquareText size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    {selectedEvent.notes}
+                  </p>
+                )}
               </article>
             )}
           </section>
 
-          <aside className="rounded-2xl border border-app-muted/20 bg-app-surface p-5 sm:p-6" aria-labelledby="reminders-title">
+          <aside className="rounded-xl border border-app-border bg-app-surface p-5" aria-labelledby="reminders-title">
             <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime-green/15 text-lime-green">
-                <BellRing size={20} aria-hidden="true" />
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-app-surface-subtle text-app-brand">
+                <BellRing size={16} aria-hidden="true" />
               </span>
               <div>
-                <h2 id="reminders-title" className="text-xl font-semibold">Reminders</h2>
-                <p className="mt-1 text-sm text-app-muted">Overdue follow-ups and dates coming up in the next 7 days.</p>
+                <h2 id="reminders-title" className="text-base font-semibold">Reminders</h2>
+                <p className="mt-0.5 text-xs text-app-muted">Overdue follow-ups and dates in the next 7 days.</p>
               </div>
             </div>
 
-            <div className="mt-4 border-b border-app-muted/15 pb-4">
+            <div className="mt-4 border-b border-app-border pb-4">
               {notificationPermission === "granted" ? (
-                <p className="text-sm font-medium text-lime-green" role="status">
+                <p className="text-xs font-medium text-app-brand" role="status">
                   Browser reminders are enabled while JobTrack is open.
                 </p>
               ) : notificationPermission === "denied" ? (
-                <p className="text-sm text-app-muted">
+                <p className="text-xs text-app-muted">
                   Notifications are blocked in your browser settings.
                 </p>
               ) : notificationPermission === "unsupported" ? (
-                <p className="text-sm text-app-muted">
+                <p className="text-xs text-app-muted">
                   This browser does not support notifications.
                 </p>
               ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="max-w-md text-sm text-app-muted">
+                <div className="space-y-2.5">
+                  <p className="text-xs leading-5 text-app-muted">
                     Get a reminder 30 minutes before each interview and on the day a follow-up is due.
                   </p>
                   <button
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-app-muted/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-app-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-green"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-app-border px-3 text-xs font-medium transition-colors hover:bg-app-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-brand"
                     type="button"
                     onClick={enableBrowserNotifications}
                   >
-                    <BellRing size={16} aria-hidden="true" />
+                    <BellRing size={13} aria-hidden="true" />
                     Enable notifications
                   </button>
                 </div>
@@ -376,28 +405,30 @@ function CalendarPage() {
             </div>
 
             {reminders.length === 0 ? (
-              <div className="mt-5 rounded-xl border border-dashed border-app-muted/30 p-4">
-                <p className="text-sm leading-6 text-app-muted">You’re all caught up. Add interview or follow-up dates to an application to see reminders here.</p>
-                <Link className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4" to="/applications">
-                  Set a reminder <ArrowRight size={14} aria-hidden="true" />
+              <div className="mt-4 rounded-lg border border-dashed border-app-border p-4">
+                <p className="text-xs leading-5 text-app-muted">
+                  You’re all caught up. Add interview or follow-up dates to an application to see reminders here.
+                </p>
+                <Link className="mt-2 inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4" to="/applications">
+                  Set a reminder <ArrowRight size={12} aria-hidden="true" />
                 </Link>
               </div>
             ) : (
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-4 space-y-2.5">
                 {reminders.map((reminder) => {
                   const timing = reminderTiming(reminder);
 
                   return (
-                    <li className="rounded-xl border border-app-muted/15 p-3" key={reminder.id}>
+                    <li className="rounded-lg border border-app-border bg-app-background/50 p-3" key={reminder.id}>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-app-muted">{reminder.type}</span>
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${timing.style}`}>{timing.label}</span>
+                        <span className="text-[11px] font-medium text-app-muted">{reminder.type}</span>
+                        <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${timing.style}`}>{timing.label}</span>
                       </div>
-                      <p className="mt-2 font-semibold">{reminder.company}</p>
-                      <p className="mt-0.5 text-sm text-app-muted">{reminder.title}</p>
-                      <p className="mt-2 text-xs text-app-muted">{formatEventDate(reminder)}</p>
-                      <Link className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4 hover:text-lime-green" to={`/applications/${reminder.applicationId}/edit`}>
-                        Update date <ArrowRight size={13} aria-hidden="true" />
+                      <p className="mt-1.5 text-sm font-medium">{reminder.company}</p>
+                      <p className="text-xs text-app-muted">{reminder.title}</p>
+                      <p className="mt-1.5 font-mono text-[11px] text-app-muted">{formatEventDate(reminder)}</p>
+                      <Link className="mt-2 inline-flex items-center gap-1 text-xs font-medium underline decoration-app-border underline-offset-4 hover:text-app-brand" to={`/applications/${reminder.applicationId}/edit`}>
+                        Update date <ArrowRight size={12} aria-hidden="true" />
                       </Link>
                     </li>
                   );
